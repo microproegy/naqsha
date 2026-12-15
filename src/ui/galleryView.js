@@ -303,13 +303,31 @@ export function initGalleryView({ i18n, onOpenProject, onCreateCanvas, onImportF
   const selectBar = document.getElementById('gallery-select-bar');
   const selectCount = document.getElementById('gallery-select-count');
   const selectAllBtn = document.getElementById('btn-gal-select-all');
+  const searchInput = document.getElementById('gallery-search-input');
   const newPopover = document.getElementById('new-canvas-popover');
   const presetsList = document.getElementById('canvas-presets-list');
   const customForm = document.getElementById('custom-canvas-form');
 
   let selectMode = false;
+  let searchQuery = '';
   const selectedIds = new Set();
   let projectsCache = [];
+
+  searchInput?.addEventListener('input', (e) => {
+    searchQuery = e.target.value.trim().toLowerCase();
+    renderGrid();
+  });
+
+  document.querySelectorAll('.qs-pill[data-qpreset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const preset = CANVAS_PRESETS.find((p) => p.id === btn.dataset.qpreset);
+      if (preset) onCreateCanvas(preset);
+    });
+  });
+
+  document.getElementById('btn-qs-import')?.addEventListener('click', () => {
+    document.getElementById('file-import-project').click();
+  });
 
   presetsList.innerHTML = '';
   for (const preset of CANVAS_PRESETS) {
@@ -434,12 +452,16 @@ export function initGalleryView({ i18n, onOpenProject, onCreateCanvas, onImportF
   });
 
   function renderGrid() {
+    const visibleProjects = searchQuery
+      ? projectsCache.filter((p) => (p.name || '').toLowerCase().includes(searchQuery))
+      : projectsCache;
+
     selectCount.textContent = i18n.t('selectedCount', selectedIds.size);
-    const allSelected = projectsCache.length > 0 && selectedIds.size === projectsCache.length;
+    const allSelected = visibleProjects.length > 0 && selectedIds.size === visibleProjects.length;
     selectAllBtn.textContent = allSelected ? i18n.t('deselectAll') : i18n.t('selectAll');
 
     gridEl.innerHTML = '';
-    if (projectsCache.length === 0) {
+    if (visibleProjects.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'gallery-empty-state';
       empty.innerHTML = `
@@ -454,19 +476,40 @@ export function initGalleryView({ i18n, onOpenProject, onCreateCanvas, onImportF
       return;
     }
 
-    for (const proj of projectsCache) {
+    for (const proj of visibleProjects) {
       const card = document.createElement('div');
       card.className = `artwork-card${selectedIds.has(proj.id) ? ' selected' : ''}`;
+      const layerCount = (proj.layers || []).length || 1;
       card.innerHTML = `
         <div class="artwork-thumb-wrap">
           <img src="${proj.thumbnail}" alt="${proj.name}" />
-          ${selectMode ? `<span class="artwork-select-check">${selectedIds.has(proj.id) ? '✓' : ''}</span>` : ''}
+          ${selectMode
+            ? `<span class="artwork-select-check">${selectedIds.has(proj.id) ? '✓' : ''}</span>`
+            : `<div class="artwork-card-quick">
+                <button class="card-mini-btn" data-act="dup" title="${i18n.t('duplicate')}">⧉</button>
+                <button class="card-mini-btn danger" data-act="del" title="${i18n.t('delete')}">✕</button>
+              </div>`}
         </div>
         <div class="artwork-meta">
           <div class="artwork-title">${proj.name}</div>
-          <div class="artwork-dims">${proj.width} × ${proj.height} px</div>
+          <div class="artwork-dims">${proj.width} × ${proj.height} px • ${layerCount}L</div>
         </div>
       `;
+
+      card.querySelector('[data-act="dup"]')?.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await saveProject({ ...proj, id: `proj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: `${proj.name} (2)` });
+        await refresh();
+      });
+
+      card.querySelector('[data-act="del"]')?.addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await saveSetting('startersSeeded', true);
+        await deleteProject(proj.id);
+        onDeletedProjects?.([proj.id]);
+        await refresh();
+      });
+
       card.addEventListener('click', () => {
         if (selectMode) {
           if (selectedIds.has(proj.id)) selectedIds.delete(proj.id);

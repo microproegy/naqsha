@@ -1,66 +1,67 @@
 /* ============================================================================
-   Procreate Arabic Studio — Theme Tokens & Glassmorphic Design System
-   Exact visual fingerprint of Procreate (Dark Obsidian & Light Silver Modes)
+   Naqsha — Antigravity-Inspired Refined Design System
+   Modern geometric sans-serif typography, enlarged crisp menus, deep obsidian glass
    ============================================================================ */
 
 :root {
   --pro-accent: #0a84ff;
-  --pro-accent-hover: #2c96ff;
-  --pro-accent-soft: rgba(10, 132, 255, 0.2);
-  --pro-gold: #e5b84b;
+  --pro-accent-hover: #3399ff;
+  --pro-accent-soft: rgba(10, 132, 255, 0.22);
+  --pro-gold: #ecc257;
   --pro-danger: #ff453a;
   --pro-success: #30d158;
 
-  /* Dark Mode (Procreate Default) */
-  --bg-app: #121214;
-  --bg-viewport: #17171a;
-  --bg-bar: rgba(24, 24, 27, 0.92);
-  --bg-popover: rgba(28, 28, 31, 0.94);
-  --bg-popover-solid: #1e1e22;
-  --bg-elevated: rgba(44, 44, 48, 0.86);
-  --bg-card: #242428;
-  --bg-card-hover: #2e2e34;
-  --bg-input: rgba(52, 52, 58, 0.8);
-  --bg-sidebar: rgba(28, 28, 31, 0.84);
+  /* Dark Mode (Refined Obsidian Glass) */
+  --bg-app: #0f1014;
+  --bg-viewport: #14151a;
+  --bg-bar: rgba(20, 21, 27, 0.92);
+  --bg-popover: rgba(24, 25, 32, 0.96);
+  --bg-popover-solid: #1a1b22;
+  --bg-elevated: rgba(42, 44, 54, 0.88);
+  --bg-card: #22242d;
+  --bg-card-hover: #2c2f3b;
+  --bg-input: rgba(46, 48, 60, 0.85);
+  --bg-sidebar: rgba(22, 23, 30, 0.88);
 
-  --border-subtle: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #f5f5f7;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
+  --border-subtle: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --text-primary: #f8f9fc;
+  --text-secondary: #c4c7d4;
+  --text-muted: #8b90a3;
 
-  --shadow-popover: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-canvas: 0 14px 48px rgba(0, 0, 0, 0.55);
+  --shadow-popover: 0 24px 68px rgba(0, 0, 0, 0.72), 0 0 0 1px rgba(255, 255, 255, 0.09);
+  --shadow-canvas: 0 18px 54px rgba(0, 0, 0, 0.6);
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 18px;
   --radius-pill: 999px;
 
-  --font-ui: "GE SS Two", "Noto Naskh Arabic", "Amiri", "Sakkal Majalla", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
-  --font-arabic: "GE SS Two", "Noto Naskh Arabic", "Amiri", "Traditional Arabic", "Sakkal Majalla", serif;
+  /* Antigravity Modern Geometric UI Font Stack (Enlarged & Ultra-Crisp, 100% Local) */
+  --font-ui: "Inter", "Google Sans", "Segoe UI Variable Display", "Segoe UI Variable", "Segoe UI", "SF Pro Display", "IBM Plex Sans Arabic", "Cairo", "Tajawal", system-ui, -apple-system, sans-serif;
+  --font-arabic: "Inter", "Google Sans", "Segoe UI Variable", "Segoe UI", "IBM Plex Sans Arabic", "Amiri", "Traditional Arabic", system-ui, sans-serif;
 }
 
 [data-theme="light"] {
-  --bg-app: #e5e5ea;
-  --bg-viewport: #d8d8de;
-  --bg-bar: rgba(242, 242, 247, 0.94);
-  --bg-popover: rgba(244, 244, 249, 0.96);
-  --bg-popover-solid: #f2f2f7;
-  --bg-elevated: rgba(226, 226, 232, 0.9);
+  --bg-app: #eceef3;
+  --bg-viewport: #dfe2ea;
+  --bg-bar: rgba(247, 248, 252, 0.94);
+  --bg-popover: rgba(250, 251, 254, 0.97);
+  --bg-popover-solid: #f6f7fb;
+  --bg-elevated: rgba(228, 231, 240, 0.92);
   --bg-card: #ffffff;
-  --bg-card-hover: #ececf2;
-  --bg-input: rgba(218, 218, 226, 0.85);
-  --bg-sidebar: rgba(242, 242, 247, 0.88);
+  --bg-card-hover: #edf0f7;
+  --bg-input: rgba(222, 226, 236, 0.9);
+  --bg-sidebar: rgba(246, 247, 252, 0.92);
 
-  --border-subtle: rgba(0, 0, 0, 0.09);
-  --border-strong: rgba(0, 0, 0, 0.16);
-  --text-primary: #141416;
-  --text-secondary: #48484f;
-  --text-muted: #7c7c85;
+  --border-subtle: rgba(15, 20, 35, 0.1);
+  --border-strong: rgba(15, 20, 35, 0.18);
+  --text-primary: #11131a;
+  --text-secondary: #3f4454;
+  --text-muted: #6e7488;
 
-  --shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
-  --shadow-canvas: 0 12px 36px rgba(0, 0, 0, 0.18);
+  --shadow-popover: 0 22px 54px rgba(12, 18, 36, 0.2), 0 0 0 1px rgba(12, 18, 36, 0.08);
+  --shadow-canvas: 0 14px 40px rgba(12, 18, 36, 0.18);
 }
 
 *, *::before, *::after {
@@ -77,7 +78,11 @@ html, body {
   background: var(--bg-app);
   color: var(--text-primary);
   font-family: var(--font-ui);
-  font-size: 13px;
+  font-size: 15.5px;
+  line-height: 1.42;
+  letter-spacing: -0.01em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   user-select: none;
   -webkit-user-select: none;
 }
@@ -102,27 +107,25 @@ button {
   pointer-events: none;
 }
 
-/* Custom sleek scrollbars */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(140, 140, 150, 0.35);
+  background: rgba(140, 146, 168, 0.36);
   border-radius: 99px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(140, 140, 150, 0.55);
+  background: rgba(140, 146, 168, 0.58);
 }
 
-/* Range inputs styled like iPadOS / Procreate */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
-  height: 5px;
+  height: 6px;
   background: var(--bg-input);
   border-radius: 99px;
   outline: none;
@@ -130,10 +133,10 @@ input[type="range"] {
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: #ffffff;
-  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
   cursor: pointer;
 }

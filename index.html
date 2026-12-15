@@ -35,6 +35,18 @@
         </div>
       </header>
 
+      <div class="gallery-smart-bar">
+        <div class="gallery-search-box">
+          <input id="gallery-search-input" type="text" data-i18n-placeholder="searchArtworks" placeholder="ابحث في لوحاتك..." />
+        </div>
+        <div class="gallery-quick-starts">
+          <button class="qs-pill" data-qpreset="calligraphy-classic"><span class="qs-swatch" style="background:#f7f5f0"></span><span data-i18n="qsClassic">خط كلاسيك</span></button>
+          <button class="qs-pill" data-qpreset="calligraphy-gold"><span class="qs-swatch" style="background:#08080a"></span><span data-i18n="qsGold">مخطوطة ذهبية</span></button>
+          <button class="qs-pill" data-qpreset="kufic-grid"><span class="qs-swatch" style="background:#8f1d24"></span><span data-i18n="qsKufic">كوفي شبكي</span></button>
+          <button class="qs-pill" id="btn-qs-import"><span class="qs-swatch" style="background:#0a84ff"></span><span data-i18n="qsPhoto">تعديل صورة</span></button>
+        </div>
+      </div>
+
       <div id="gallery-select-bar" class="gallery-select-bar hidden">
         <div class="gallery-select-left">
           <button id="btn-gal-select-all" class="gal-btn primary" data-i18n="selectAll">تحديد الكل</button>
@@ -115,6 +127,8 @@
           <button id="btn-palm-reject" class="tablet-chip-btn">
             <span>S-Pen</span>
           </button>
+          <button id="btn-quickmenu" class="tablet-chip-btn" title="QuickMenu (Q)" data-i18n="quickMenu">سريع</button>
+          <button id="btn-focus-mode" class="tablet-chip-btn" title="Focus Mode (Tab)">⛶</button>
           <button id="btn-studio-lang" class="tablet-chip-btn lang-toggle-btn">EN</button>
           <button id="btn-zoom-reset" class="zoom-pill">100%</button>
         </div>
@@ -123,12 +137,30 @@
           <button id="btn-tool-brush" class="topbar-icon-btn active" data-tool="brush"></button>
           <button id="btn-tool-smudge" class="topbar-icon-btn" data-tool="smudge"></button>
           <button id="btn-tool-eraser" class="topbar-icon-btn" data-tool="eraser"></button>
-          <button id="btn-tool-layers" class="topbar-icon-btn" data-popover="layers"></button>
+          <button id="btn-tool-layers" class="topbar-icon-btn" data-popover="layers"><span id="layer-count-badge" class="layer-count-badge">1</span></button>
           <button id="btn-tool-color" class="topbar-color-btn" data-popover="color" draggable="false">
             <span id="topbar-color-swatch" class="color-dot-inner"></span>
           </button>
         </div>
       </header>
+
+      <button id="btn-exit-focus" class="focus-exit-btn hidden" data-i18n="exitFocus">إنهاء وضع التركيز</button>
+
+      <!-- QUICKMENU 6-ACTION RADIAL POPUP -->
+      <div id="quickmenu-wheel" class="quickmenu-wheel hidden">
+        <div class="qm-header">
+          <span data-i18n="quickMenu">القائمة السريعة</span>
+          <button id="btn-close-qm" class="icon-pill-btn">✕</button>
+        </div>
+        <div class="qm-grid">
+          <button class="qm-btn" data-qm="new-layer" data-i18n="qmNewLayer">+ طبقة جديدة</button>
+          <button class="qm-btn" data-qm="clear-layer" data-i18n="clearLayer">مسح الطبقة</button>
+          <button class="qm-btn" data-qm="flip-h" data-i18n="flipH">قلب أفقي</button>
+          <button class="qm-btn" data-qm="toggle-guide" data-i18n="drawingGuide">دليل الرسم</button>
+          <button class="qm-btn" data-qm="import-photo" data-i18n="insertPhoto">معالج الصور</button>
+          <button class="qm-btn" data-qm="fit-screen" data-i18n="fit">ملاءمة الشاشة</button>
+        </div>
+      </div>
 
       <!-- CANVAS VIEWPORT -->
       <main id="canvas-viewport" class="canvas-viewport">
@@ -245,6 +277,7 @@
       <!-- ARABIC CALLIGRAPHY QUICK DOCK -->
       <div id="calligraphy-dock" class="calligraphy-dock">
         <div class="dock-section">
+          <span class="dock-nib-mini"><span id="dock-nib-bar" class="dock-nib-bar" style="transform:rotate(-70deg)"></span></span>
           <span class="dock-label" data-i18n="qalam">القصب</span>
           <input id="dock-angle-slider" type="range" min="0" max="180" value="70" />
           <span id="dock-angle-val" class="dock-val">70°</span>
@@ -400,6 +433,11 @@
         </div>
         <div class="brush-search-wrap">
           <input id="brush-search-input" type="text" data-i18n-placeholder="searchBrushes" placeholder="ابحث عن فرشاة..." />
+          <div class="brush-filter-tabs" id="brush-filter-tabs">
+            <button class="brush-filter-btn active" data-bfilter="all" data-i18n="filterAll">الكل</button>
+            <button class="brush-filter-btn" data-bfilter="arabic" data-i18n="filterArabic">خط عربي</button>
+            <button class="brush-filter-btn" data-bfilter="procreate" data-i18n="filterPaint">رسم</button>
+          </div>
         </div>
         <div class="brush-columns">
           <div id="brush-categories-col" class="brush-categories-col"></div>

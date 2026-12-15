@@ -54,7 +54,7 @@ document.getElementById('btn-tool-transform').innerHTML = ICONS.transform;
 document.getElementById('btn-tool-brush').innerHTML = ICONS.brush;
 document.getElementById('btn-tool-smudge').innerHTML = ICONS.smudge;
 document.getElementById('btn-tool-eraser').innerHTML = ICONS.eraser;
-document.getElementById('btn-tool-layers').innerHTML = ICONS.layers;
+document.getElementById('btn-tool-layers').innerHTML = `${ICONS.layers}<span id="layer-count-badge" class="layer-count-badge">1</span>`;
 document.getElementById('btn-undo').innerHTML = ICONS.undo;
 document.getElementById('btn-redo').innerHTML = ICONS.redo;
 
@@ -87,6 +87,8 @@ const engine = new CanvasEngine(
     onLayersChanged: () => {
       layersUI?.render();
       actionsUI?.renderAnimationFrames();
+      const badge = document.getElementById('layer-count-badge');
+      if (badge) badge.textContent = String(engine.layers.length);
     },
     onHistoryChanged: (canUndo, canRedo) => {
       document.getElementById('btn-undo').disabled = !canUndo;
@@ -155,6 +157,47 @@ function toggleLanguage() {
 }
 
 document.getElementById('btn-studio-lang').addEventListener('click', toggleLanguage);
+
+// ==================== QUICKMENU & FOCUS MODE ====================
+const quickMenuEl = document.getElementById('quickmenu-wheel');
+const exitFocusBtn = document.getElementById('btn-exit-focus');
+
+function toggleFocusMode(forceState) {
+  const next = typeof forceState === 'boolean' ? forceState : !studioScreen.classList.contains('focus-mode');
+  studioScreen.classList.toggle('focus-mode', next);
+  exitFocusBtn.classList.toggle('hidden', !next);
+  if (next) closeAllPopovers();
+  setTimeout(() => engine.fitToViewport(), 210);
+}
+
+document.getElementById('btn-focus-mode').addEventListener('click', () => toggleFocusMode());
+exitFocusBtn.addEventListener('click', () => toggleFocusMode(false));
+
+document.getElementById('btn-quickmenu').addEventListener('click', (e) => {
+  e.stopPropagation();
+  closeAllPopovers();
+  quickMenuEl.classList.toggle('hidden');
+});
+document.getElementById('btn-close-qm').addEventListener('click', () => quickMenuEl.classList.add('hidden'));
+
+quickMenuEl.querySelectorAll('.qm-btn').forEach((btn) => {
+  btn.addEventListener('click', () => {
+    const act = btn.dataset.qm;
+    quickMenuEl.classList.add('hidden');
+    if (act === 'new-layer') engine.addLayer();
+    else if (act === 'clear-layer') engine.clearLayer();
+    else if (act === 'flip-h') engine.flipCanvas(true);
+    else if (act === 'toggle-guide') {
+      engine.guideConfig.enabled = !engine.guideConfig.enabled;
+      engine.renderGuides();
+      document.getElementById('btn-dock-guide').classList.toggle('active', engine.guideConfig.enabled);
+    } else if (act === 'import-photo') {
+      document.getElementById('file-import-image').click();
+    } else if (act === 'fit-screen') {
+      engine.fitToViewport();
+    }
+  });
+});
 
 // ==================== AUTO-SMOOTHING CONTROL ====================
 const smoothPanelBtn = document.getElementById('btn-smooth-panel');
@@ -923,9 +966,13 @@ window.addEventListener('keydown', (e) => {
   if (e.key.toLowerCase() === 'l') togglePopover('popover-layers', document.getElementById('btn-tool-layers'));
   if (e.key === '[') { store.set({ brushSize: Math.max(2, store.get('brushSize') - 4) }); syncSidebarSliders(); }
   if (e.key === ']') { store.set({ brushSize: Math.min(180, store.get('brushSize') + 4) }); syncSidebarSliders(); }
+  if (e.key.toLowerCase() === 'q') { closeAllPopovers(); quickMenuEl.classList.toggle('hidden'); }
+  if (e.key === 'Tab') { e.preventDefault(); toggleFocusMode(); }
   if (e.key === '0') engine.fitToViewport();
   if (e.key === 'Escape') {
     closeAllPopovers();
+    quickMenuEl.classList.add('hidden');
+    if (studioScreen.classList.contains('focus-mode')) toggleFocusMode(false);
     document.getElementById('spen-quick-dial').classList.add('hidden');
     engine.clearSelection();
     if (engine.transformState) {

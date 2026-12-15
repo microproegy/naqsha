@@ -18,12 +18,31 @@ export function initBrushLibraryUI({ store, onBrushSelected, onCreateCustomBrush
   const bsPad = document.getElementById('bs-scratch-canvas');
 
   let activeCategory = 'classic-endings';
+  let activeGroupFilter = 'all';
   let searchQuery = '';
   let editingBrushDraft = null;
 
+  document.querySelectorAll('#brush-filter-tabs .brush-filter-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeGroupFilter = btn.dataset.bfilter;
+      document.querySelectorAll('#brush-filter-tabs .brush-filter-btn').forEach((b) => b.classList.toggle('active', b === btn));
+      const matchingCats = getFilteredCategories();
+      if (matchingCats.length > 0 && !matchingCats.some((c) => c.id === activeCategory)) {
+        activeCategory = matchingCats[0].id;
+      }
+      renderCategories();
+      renderBrushes();
+    });
+  });
+
+  function getFilteredCategories() {
+    if (activeGroupFilter === 'all') return BRUSH_CATEGORIES;
+    return BRUSH_CATEGORIES.filter((c) => c.group === 'meta' || c.group === activeGroupFilter);
+  }
+
   function renderCategories() {
     catCol.innerHTML = '';
-    for (const cat of BRUSH_CATEGORIES) {
+    for (const cat of getFilteredCategories()) {
       const btn = document.createElement('button');
       btn.className = `brush-cat-btn${cat.id === activeCategory && !searchQuery ? ' active' : ''}`;
       btn.innerHTML = `<span class="cat-dot" style="background:${cat.dot}"></span><span class="cat-name">${cat.name}</span>`;

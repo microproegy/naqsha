@@ -249,6 +249,8 @@ export function initCalligraphyBarUI({ store, engine, onSelectBrushById, onSyncS
     angleSlider.value = ang;
     angleVal.textContent = `${ang}°`;
     topAngleLabel.textContent = `${ang}°`;
+    const miniBar = document.getElementById('dock-nib-bar');
+    if (miniBar) miniBar.style.transform = `rotate(${-ang}deg)`;
     if (!spenDial.classList.contains('hidden')) updateSpenDialVisuals();
   });
 
