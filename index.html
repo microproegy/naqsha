@@ -26,6 +26,7 @@
           <span class="procreate-wordmark" data-i18n="appName">نقشة</span>
         </div>
         <div class="gallery-actions">
+          <button id="btn-gallery-about" class="gal-btn" data-i18n="about">عن التطبيق</button>
           <button id="btn-gallery-lang" class="gal-btn lang-toggle-btn">EN</button>
           <button id="btn-gallery-theme" class="gal-btn" data-i18n="theme">المظهر</button>
           <button id="btn-gallery-select" class="gal-btn" data-i18n="select">تحديد</button>
@@ -626,6 +627,17 @@
             </div>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Global ABOUT APP MODAL (Accessible from Gallery & Studio) -->
+    <div id="about-app-modal" class="modal-backdrop hidden">
+      <div class="pro-modal-dialog about-dialog">
+        <header class="studio-modal-header">
+          <span class="popover-title" data-i18n="about">عن التطبيق</span>
+          <button id="btn-about-close" class="icon-pill-btn">✕</button>
+        </header>
+        <div id="about-modal-body" class="about-modal-body"></div>
       </div>
     </div>
 

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'naqsha-studio-v5';
+const CACHE_NAME = 'naqsha-studio-v6';
 const CORE_ASSETS = [
   './',
   './index.html',

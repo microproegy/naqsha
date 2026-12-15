@@ -35,6 +35,7 @@ export function initActionsAndStudioModals({ store, engine, i18n, onToggleTheme,
     { id: 'video', key: 'video', icon: ICONS.video },
     { id: 'prefs', key: 'prefs', icon: ICONS.prefs },
     { id: 'help', key: 'help', icon: ICONS.help },
+    { id: 'about', key: 'about', icon: ICONS.about },
   ];
 
   function renderActionsTabs() {
@@ -145,6 +146,8 @@ export function initActionsAndStudioModals({ store, engine, i18n, onToggleTheme,
         ? `<b>B</b> Brush • <b>S</b> Smudge • <b>E</b> Eraser • <b>I</b> Eyedropper • <b>L</b> Layers<br/><b>[ / ]</b> Size • <b>Ctrl+Z</b> Undo • <b>Ctrl+Shift+Z</b> Redo<br/><b>Space+Drag</b> Pan • <b>Wheel</b> Zoom • <b>R+Drag</b> Rotate`
         : `<b>B</b> فرشاة • <b>S</b> دمج • <b>E</b> ممحاة • <b>I</b> قطارة • <b>L</b> طبقات<br/><b>[ / ]</b> الحجم • <b>Ctrl+Z</b> تراجع • <b>Ctrl+Shift+Z</b> إعادة<br/><b>Space+سحب</b> تحريك • <b>العجلة</b> تكبير • <b>R+سحب</b> تدوير`;
       actionsContentEl.appendChild(box);
+    } else if (activeActionsTab === 'about') {
+      renderAboutContent(actionsContentEl, i18n);
     }
   }
 
@@ -516,4 +519,46 @@ export function initActionsAndStudioModals({ store, engine, i18n, onToggleTheme,
     updateReferenceCanvas,
     renderAnimationFrames,
   };
+}
+
+export function renderAboutContent(container, i18n) {
+  const isEn = i18n.getLang() === 'en';
+  const dir = isEn ? 'ltr' : 'rtl';
+  const align = isEn ? 'left' : 'right';
+  container.innerHTML = `
+    <div class="about-card-wrap" style="direction:${dir};text-align:${align};">
+      <div class="about-hero">
+        <img src="./assets/logo-naqsha.png" alt="Naqsha" class="about-logo" />
+        <div class="about-hero-text">
+          <div class="about-title">${i18n.t('appName')} — Naqsha</div>
+          <div class="about-tagline">${i18n.t('aboutTagline')}</div>
+          <span class="about-ver-pill">${i18n.t('aboutVersion')}</span>
+        </div>
+      </div>
+
+      <p class="about-desc">${i18n.t('aboutDesc')}</p>
+
+      <div class="about-features-list">
+        <div class="about-feat-item">
+          <div class="about-feat-title">${i18n.t('aboutFeat1Title')}</div>
+          <div class="about-feat-desc">${i18n.t('aboutFeat1Desc')}</div>
+        </div>
+        <div class="about-feat-item">
+          <div class="about-feat-title">${i18n.t('aboutFeat2Title')}</div>
+          <div class="about-feat-desc">${i18n.t('aboutFeat2Desc')}</div>
+        </div>
+        <div class="about-feat-item">
+          <div class="about-feat-title">${i18n.t('aboutFeat3Title')}</div>
+          <div class="about-feat-desc">${i18n.t('aboutFeat3Desc')}</div>
+        </div>
+      </div>
+
+      <div class="about-privacy-pill">${i18n.t('aboutPrivacy')}</div>
+
+      <div class="about-credits-box">
+        <div class="about-dev-name" dir="ltr">${i18n.t('aboutDeveloper')}</div>
+        <div class="about-copyright">${i18n.t('aboutCopyright')}</div>
+      </div>
+    </div>
+  `;
 }

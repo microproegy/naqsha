@@ -15,7 +15,7 @@ import { initBrushLibraryUI } from './ui/brushLibraryUI.js';
 import { initLayersUI } from './ui/layersUI.js';
 import { initColorStudioUI } from './ui/colorStudioUI.js';
 import { initCalligraphyBarUI } from './ui/calligraphyBarUI.js';
-import { initActionsAndStudioModals } from './ui/actionsUI.js';
+import { initActionsAndStudioModals, renderAboutContent } from './ui/actionsUI.js';
 import { initImageProcessorUI } from './ui/imageProcessorUI.js';
 
 const i18n = createI18n('ar');
@@ -150,6 +150,10 @@ function applyLanguage(lang) {
   syncSmoothingUI();
   actionsUI?.refreshActions();
   galleryUI?.renderGrid();
+  const aboutModal = document.getElementById('about-app-modal');
+  if (aboutModal && !aboutModal.classList.contains('hidden')) {
+    renderAboutContent(document.getElementById('about-modal-body'), i18n);
+  }
 }
 
 function toggleLanguage() {
@@ -157,6 +161,21 @@ function toggleLanguage() {
 }
 
 document.getElementById('btn-studio-lang').addEventListener('click', toggleLanguage);
+
+// ==================== ABOUT APP MODAL (GALLERY BUTTON) ====================
+const aboutModalEl = document.getElementById('about-app-modal');
+const aboutModalBody = document.getElementById('about-modal-body');
+
+document.getElementById('btn-gallery-about')?.addEventListener('click', () => {
+  renderAboutContent(aboutModalBody, i18n);
+  aboutModalEl.classList.remove('hidden');
+});
+document.getElementById('btn-about-close')?.addEventListener('click', () => {
+  aboutModalEl.classList.add('hidden');
+});
+aboutModalEl?.addEventListener('click', (e) => {
+  if (e.target === aboutModalEl) aboutModalEl.classList.add('hidden');
+});
 
 // ==================== QUICKMENU & FOCUS MODE ====================
 const quickMenuEl = document.getElementById('quickmenu-wheel');
