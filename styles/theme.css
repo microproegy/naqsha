@@ -1,0 +1,139 @@
+/* ============================================================================
+   Procreate Arabic Studio — Theme Tokens & Glassmorphic Design System
+   Exact visual fingerprint of Procreate (Dark Obsidian & Light Silver Modes)
+   ============================================================================ */
+
+:root {
+  --pro-accent: #0a84ff;
+  --pro-accent-hover: #2c96ff;
+  --pro-accent-soft: rgba(10, 132, 255, 0.2);
+  --pro-gold: #e5b84b;
+  --pro-danger: #ff453a;
+  --pro-success: #30d158;
+
+  /* Dark Mode (Procreate Default) */
+  --bg-app: #121214;
+  --bg-viewport: #17171a;
+  --bg-bar: rgba(24, 24, 27, 0.92);
+  --bg-popover: rgba(28, 28, 31, 0.94);
+  --bg-popover-solid: #1e1e22;
+  --bg-elevated: rgba(44, 44, 48, 0.86);
+  --bg-card: #242428;
+  --bg-card-hover: #2e2e34;
+  --bg-input: rgba(52, 52, 58, 0.8);
+  --bg-sidebar: rgba(28, 28, 31, 0.84);
+
+  --border-subtle: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f5f5f7;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+
+  --shadow-popover: 0 22px 60px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-canvas: 0 14px 48px rgba(0, 0, 0, 0.55);
+
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Tahoma", "Arial", sans-serif;
+  --font-arabic: "Traditional Arabic", "Sakkal Majalla", "Amiri", "Simplified Arabic", "Segoe UI", Tahoma, sans-serif;
+}
+
+[data-theme="light"] {
+  --bg-app: #e5e5ea;
+  --bg-viewport: #d8d8de;
+  --bg-bar: rgba(242, 242, 247, 0.94);
+  --bg-popover: rgba(244, 244, 249, 0.96);
+  --bg-popover-solid: #f2f2f7;
+  --bg-elevated: rgba(226, 226, 232, 0.9);
+  --bg-card: #ffffff;
+  --bg-card-hover: #ececf2;
+  --bg-input: rgba(218, 218, 226, 0.85);
+  --bg-sidebar: rgba(242, 242, 247, 0.88);
+
+  --border-subtle: rgba(0, 0, 0, 0.09);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --text-primary: #141416;
+  --text-secondary: #48484f;
+  --text-muted: #7c7c85;
+
+  --shadow-popover: 0 20px 50px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(0, 0, 0, 0.08);
+  --shadow-canvas: 0 12px 36px rgba(0, 0, 0, 0.18);
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-app);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button, input, select {
+  font-family: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  outline: none;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.pointer-none {
+  pointer-events: none;
+}
+
+/* Custom sleek scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(140, 140, 150, 0.35);
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(140, 140, 150, 0.55);
+}
+
+/* Range inputs styled like iPadOS / Procreate */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 5px;
+  background: var(--bg-input);
+  border-radius: 99px;
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}

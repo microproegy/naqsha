@@ -1,0 +1,27 @@
+{
+  "name": "نقشة — استوديو الخط العربي والرسم الرقمي",
+  "short_name": "نقشة",
+  "description": "تطبيق نقشة للخط العربي والرسم الرقمي بنفس تجربة Procreate الاحترافية مع دعم قلم سامسونج S-Pen وجميع الخطوط العربية.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b0b0e",
+  "theme_color": "#0e0e11",
+  "dir": "rtl",
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./assets/icons/naqsha-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./assets/icons/naqsha-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
