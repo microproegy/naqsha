@@ -1,33 +1,32 @@
 /**
- * نقشة (Naqsha) — Procreate Arabic Calligraphy & Tablet Digital Painting Studio
- * Features:
- *  - Animated Thuluth Splash Screen + Loud Oriental Qanun Music on EVERY launch
- *  - Samsung Galaxy Tab S6 S-Pen Side Button -> Rotating Qalam Nib Angle & Stroke Thickness Control
- *  - Full Control Over Auto-Smoothing (ON/OFF) + Smart Delayed Auto-Smoothing after >5 Seconds
- *  - Tablet-First Palm Rejection (S-Pen Only Mode) + Multi-Touch Gestures (2-Finger Undo, 3-Finger Redo, Pinch/Rotate)
- *  - 100% Local Offline PWA (Zero APIs, Zero External Requests)
+ * نقشة (Naqsha) — Main Application Controller
+ * Direct instant launch (no splash screen), Bilingual AR/EN,
+ * Smart Offline Image Processor, Samsung S-Pen Support, Permanent Gallery Deletion.
  */
 
 import { createStore, DEFAULT_PALETTES } from './state/store.js';
+import { createI18n } from './state/i18n.js';
 import { saveProject, loadSetting, saveSetting } from './state/storage.js';
 import { DEFAULT_BRUSHES, getBrushById } from './brushes/brushCatalog.js';
 import { CanvasEngine } from './engine/canvasEngine.js';
 import { ICONS } from './ui/icons.js';
-import { runNaqshaSplash } from './ui/splashScreen.js';
 import { initGalleryView } from './ui/galleryView.js';
 import { initBrushLibraryUI } from './ui/brushLibraryUI.js';
 import { initLayersUI } from './ui/layersUI.js';
 import { initColorStudioUI } from './ui/colorStudioUI.js';
 import { initCalligraphyBarUI } from './ui/calligraphyBarUI.js';
 import { initActionsAndStudioModals } from './ui/actionsUI.js';
+import { initImageProcessorUI } from './ui/imageProcessorUI.js';
 
-// ==================== INITIAL STATE ====================
+const i18n = createI18n('ar');
+
 const store = createStore({
   screen: 'studio',
   theme: 'dark',
+  lang: 'ar',
   rightHand: false,
   showCursor: true,
-  palmRejection: false, // Tablet S-Pen Only mode (fingers pan/zoom, S-Pen draws!)
+  palmRejection: false,
   tool: 'brush',
   selectionMode: 'freehand',
   brushes: DEFAULT_BRUSHES.map((b) => ({ ...b })),
@@ -36,7 +35,7 @@ const store = createStore({
   favoriteBrushIds: ['end-thuluth-1', 'end-diwani-1', 'brush-3d-inflated', 'metallic-gold-qalam'],
   brushSize: 36,
   brushOpacity: 100,
-  nibAngle: 70, // 0..180 deg (rotatable live via Samsung Tab S6 S-Pen button!)
+  nibAngle: 70,
   streamline: 72,
   color: '#0e0e11',
   previousColor: '#e5b84b',
@@ -44,7 +43,10 @@ const store = createStore({
   palettes: DEFAULT_PALETTES.map((p) => ({ ...p, colors: [...p.colors] })),
 });
 
-// ==================== INJECT EXACT PROCREATE ICONS ====================
+// Track whether current studio project is active (prevents auto-save from resurrecting deleted projects!)
+let studioProjectDeleted = false;
+
+// Inject Procreate Icons
 document.getElementById('btn-tool-actions').innerHTML = ICONS.wrench;
 document.getElementById('btn-tool-adjustments').innerHTML = ICONS.wand;
 document.getElementById('btn-tool-selection').innerHTML = ICONS.selection;
@@ -56,7 +58,6 @@ document.getElementById('btn-tool-layers').innerHTML = ICONS.layers;
 document.getElementById('btn-undo').innerHTML = ICONS.undo;
 document.getElementById('btn-redo').innerHTML = ICONS.redo;
 
-// ==================== TOAST HUD & STROKE TIMER ====================
 const hudToast = document.getElementById('hud-toast');
 const strokeTimerPill = document.getElementById('stroke-timer-pill');
 let toastTimer = null;
@@ -65,12 +66,12 @@ function showToast(msg) {
   hudToast.textContent = msg;
   hudToast.classList.remove('hidden');
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => hudToast.classList.add('hidden'), 2100);
+  toastTimer = setTimeout(() => hudToast.classList.add('hidden'), 1600);
 }
 
-// ==================== CANVAS ENGINE ====================
 let layersUI = null;
 let actionsUI = null;
+let galleryUI = null;
 
 const engine = new CanvasEngine(
   {
@@ -105,13 +106,8 @@ const engine = new CanvasEngine(
       }
       strokeTimerPill.classList.remove('hidden');
       const limit = sc.delaySeconds || 5;
-      if (elapsedSec >= limit) {
-        strokeTimerPill.classList.add('armed');
-        strokeTimerPill.textContent = `✨ ${elapsedSec.toFixed(1)}ث — التنعيم المتأخر جاهز`;
-      } else {
-        strokeTimerPill.classList.remove('armed');
-        strokeTimerPill.textContent = `⏱ ${elapsedSec.toFixed(1)}ث / ${limit}ث للتنعيم`;
-      }
+      strokeTimerPill.classList.toggle('armed', elapsedSec >= limit);
+      strokeTimerPill.textContent = `${elapsedSec.toFixed(1)}s / ${limit}s`;
     },
   }
 );
@@ -141,7 +137,26 @@ function togglePopover(popoverId, triggerBtn) {
   }
 }
 
-// ==================== AUTO-SMOOTHING FULL CONTROL (>5s DELAYED) ====================
+// ==================== BILINGUAL AR / EN SWITCHER ====================
+function applyLanguage(lang) {
+  i18n.setLang(lang);
+  store.set({ lang });
+  saveSetting('lang', lang);
+  document.querySelectorAll('.lang-toggle-btn').forEach((btn) => {
+    btn.textContent = lang === 'ar' ? 'EN' : 'عربي';
+  });
+  syncSmoothingUI();
+  actionsUI?.refreshActions();
+  galleryUI?.renderGrid();
+}
+
+function toggleLanguage() {
+  applyLanguage(i18n.getLang() === 'ar' ? 'en' : 'ar');
+}
+
+document.getElementById('btn-studio-lang').addEventListener('click', toggleLanguage);
+
+// ==================== AUTO-SMOOTHING CONTROL ====================
 const smoothPanelBtn = document.getElementById('btn-smooth-panel');
 const smoothStatusLabel = document.getElementById('smooth-status-label');
 const smMaster = document.getElementById('sm-master-toggle');
@@ -164,11 +179,11 @@ function syncSmoothingUI() {
 
   smoothPanelBtn.classList.toggle('active', sc.enabled);
   if (!sc.enabled) {
-    smoothStatusLabel.textContent = 'تنعيم: مغلق';
+    smoothStatusLabel.textContent = i18n.t('smoothOff');
   } else if (sc.delayedEnabled) {
-    smoothStatusLabel.textContent = `تنعيم >${sc.delaySeconds}ث`;
+    smoothStatusLabel.textContent = i18n.t('smoothDelayed', sc.delaySeconds);
   } else {
-    smoothStatusLabel.textContent = 'تنعيم فوري';
+    smoothStatusLabel.textContent = i18n.t('smoothLive');
   }
   saveSetting('smoothingConfig', sc);
 }
@@ -184,12 +199,10 @@ document.getElementById('btn-close-smoothing').addEventListener('click', () => {
 smMaster.addEventListener('change', () => {
   engine.smoothingConfig.enabled = smMaster.checked;
   syncSmoothingUI();
-  showToast(smMaster.checked ? 'تم تفعيل التنعيم التلقائي' : 'تم إغلاق التنعيم التلقائي بالكامل (قلم خام 100%)');
 });
 smDelayed.addEventListener('change', () => {
   engine.smoothingConfig.delayedEnabled = smDelayed.checked;
   syncSmoothingUI();
-  showToast(smDelayed.checked ? `تنعيم متأخر بعد > ${engine.smoothingConfig.delaySeconds} ثوانٍ` : 'تم إيقاف التأخير — تنعيم فوري');
 });
 smDelaySlider.addEventListener('input', () => {
   engine.smoothingConfig.delaySeconds = Number(smDelaySlider.value);
@@ -204,13 +217,12 @@ smLive.addEventListener('change', () => {
   syncSmoothingUI();
 });
 
-// ==================== TABLET PALM REJECTION (S-PEN ONLY MODE) ====================
+// ==================== TABLET PALM REJECTION ====================
 const palmBtn = document.getElementById('btn-palm-reject');
 palmBtn.addEventListener('click', () => {
   const next = !store.get('palmRejection');
   store.set({ palmRejection: next });
   palmBtn.classList.toggle('active', next);
-  showToast(next ? 'وضع قلم سامسونج S-Pen فقط مفعّل (رفض لمسة راحة اليد)' : 'الكتابة بالقلم والإصبع معاً');
 });
 
 // ==================== THEME & COLOR HELPERS ====================
@@ -219,7 +231,6 @@ function toggleTheme() {
   store.set({ theme: next });
   document.documentElement.setAttribute('data-theme', next);
   saveSetting('theme', next);
-  showToast(next === 'light' ? 'الواجهة الفاتحة (نقشة Light)' : 'الواجهة الداكنة (نقشة Dark)');
 }
 
 function setActiveColor(hex, commitHistory = true) {
@@ -250,7 +261,6 @@ function selectBrushById(id) {
   syncSidebarSliders();
 }
 
-// ==================== TOOL SWITCHING ====================
 function setTool(toolName, openBrushPopIfAlreadyActive = false) {
   const prevTool = store.get('tool');
   if (prevTool === 'transform' && toolName !== 'transform') {
@@ -275,23 +285,67 @@ function setTool(toolName, openBrushPopIfAlreadyActive = false) {
   if (toolName === 'selection') {
     closeAllPopovers();
     document.getElementById('selection-bar').classList.remove('hidden');
-    showToast('أداة التحديد — ارسم منطقة التحديد على اللوحة');
   } else if (toolName === 'transform') {
     closeAllPopovers();
     if (engine.beginTransform()) {
       document.getElementById('transform-bar').classList.remove('hidden');
-      showToast('أداة التحويل — اسحب للتحريك، عجلة الفأرة للتكبير');
     }
   }
+}
+
+// ==================== SMART IMAGE PROCESSOR INTEGRATION ====================
+const galleryScreen = document.getElementById('gallery-screen');
+const studioScreen = document.getElementById('studio-screen');
+
+const imageProcessorUI = initImageProcessorUI({
+  i18n,
+  onApplyToCurrentCanvas: ({ canvas, options, name }) => {
+    galleryScreen.classList.add('hidden');
+    studioScreen.classList.remove('hidden');
+    store.set({ screen: 'studio' });
+    studioProjectDeleted = false;
+    engine.insertImageOnNewLayer(canvas, name.slice(0, 18));
+    if (options.addWritingLayer) {
+      engine.addLayer(i18n.getLang() === 'en' ? 'Calligraphy Layer' : 'طبقة الكتابة');
+    }
+    saveProject(engine.exportProjectData()).catch(() => {});
+  },
+  onOpenAsNewCanvas: async ({ canvas, options, name }) => {
+    galleryScreen.classList.add('hidden');
+    studioScreen.classList.remove('hidden');
+    store.set({ screen: 'studio' });
+    studioProjectDeleted = false;
+    engine.initCanvas(canvas.width, canvas.height, '#ffffff', { name: name.slice(0, 28), dpi: 300 });
+    const baseLayer = engine.getActiveLayer();
+    baseLayer.name = i18n.getLang() === 'en' ? 'Image' : 'الصورة';
+    baseLayer.canvas.getContext('2d').drawImage(canvas, 0, 0);
+    if (options.addWritingLayer) {
+      baseLayer.locked = true;
+      engine.addLayer(i18n.getLang() === 'en' ? 'Calligraphy Layer' : 'طبقة الكتابة', false);
+    }
+    engine.render();
+    engine.pushHistory('Image');
+    engine.captureTimelapseFrame();
+    await saveProject(engine.exportProjectData());
+  },
+});
+
+function openImageFileInProcessor(file) {
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => {
+      imageProcessorUI.open(img, file.name.replace(/\.[^.]+$/, ''));
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
 }
 
 // ==================== INITIALIZE ALL UI MODULES ====================
 const brushUI = initBrushLibraryUI({
   store,
-  onBrushSelected: (brush) => {
-    selectBrushById(brush.id);
-    showToast(`فرشاة: ${brush.name}`);
-  },
+  onBrushSelected: (brush) => selectBrushById(brush.id),
   onCreateCustomBrush: (newBrush) => {
     store.set({ brushes: [...store.get('brushes'), newBrush] });
     selectBrushById(newBrush.id);
@@ -305,7 +359,6 @@ const brushUI = initBrushLibraryUI({
         streamline: updated.streamline ?? store.get('streamline'),
       });
     }
-    showToast(`تم حفظ إعدادات الفرشاة: ${updated.name}`);
   },
 });
 
@@ -321,7 +374,10 @@ const calligraphyBarUI = initCalligraphyBarUI({
 actionsUI = initActionsAndStudioModals({
   store,
   engine,
+  i18n,
   onToggleTheme: toggleTheme,
+  onToggleLang: toggleLanguage,
+  onImageFilePicked: openImageFileInProcessor,
   onToast: showToast,
   onOpenMashq: () => {
     document.getElementById('mashq-panel').classList.remove('hidden');
@@ -330,37 +386,34 @@ actionsUI = initActionsAndStudioModals({
 });
 
 // ==================== GALLERY <-> STUDIO ROUTING ====================
-const galleryScreen = document.getElementById('gallery-screen');
-const studioScreen = document.getElementById('studio-screen');
-
 async function openProjectInStudio(proj) {
   galleryScreen.classList.add('hidden');
   studioScreen.classList.remove('hidden');
   store.set({ screen: 'studio' });
+  studioProjectDeleted = false;
   await engine.loadProjectData(proj);
   document.getElementById('btn-dock-guide').classList.toggle('active', engine.guideConfig.enabled);
-  showToast(`تم فتح: ${proj.name}`);
 }
 
-const galleryUI = initGalleryView({
+galleryUI = initGalleryView({
+  i18n,
   onOpenProject: openProjectInStudio,
   onCreateCanvas: async (preset) => {
     galleryScreen.classList.add('hidden');
     studioScreen.classList.remove('hidden');
     store.set({ screen: 'studio' });
+    studioProjectDeleted = false;
     engine.initCanvas(preset.width, preset.height, preset.bg || '#ffffff', {
       name: preset.name,
       dpi: preset.dpi || 300,
       guideType: preset.guide || 'calligraphy',
     });
-    const isDarkBg = isColorDark(preset.bg || '#ffffff');
-    setActiveColor(isDarkBg ? '#e5b84b' : '#0e0e11', true);
+    setActiveColor(isColorDark(preset.bg || '#ffffff') ? '#e5b84b' : '#0e0e11', true);
     await saveProject(engine.exportProjectData());
-    showToast(`لوحة جديدة: ${preset.width}×${preset.height}px`);
   },
   onImportFile: (file) => {
-    const reader = new FileReader();
     if (file.name.endsWith('.json') || file.name.endsWith('.procreate-studio')) {
+      const reader = new FileReader();
       reader.onload = async () => {
         try {
           const parsed = JSON.parse(reader.result);
@@ -369,66 +422,51 @@ const galleryUI = initGalleryView({
           await galleryUI.refresh();
           await openProjectInStudio(parsed);
         } catch {
-          showToast('تعذر قراءة ملف المشروع');
+          // ignore
         }
       };
       reader.readAsText(file);
     } else {
-      reader.onload = () => {
-        const img = new Image();
-        img.onload = async () => {
-          galleryScreen.classList.add('hidden');
-          studioScreen.classList.remove('hidden');
-          engine.initCanvas(Math.min(2048, Math.max(800, img.width)), Math.min(2048, Math.max(600, img.height)), '#ffffff', { name: file.name.replace(/\.[^.]+$/, '') });
-          engine.insertImageOnNewLayer(img, 'الصورة المستوردة');
-          await saveProject(engine.exportProjectData());
-        };
-        img.src = reader.result;
-      };
-      reader.readAsDataURL(file);
+      openImageFileInProcessor(file);
     }
   },
   onToggleTheme: toggleTheme,
+  onToggleLang: toggleLanguage,
+  onDeletedProjects: (deletedIds) => {
+    if (engine.projectId && deletedIds.includes(engine.projectId)) {
+      studioProjectDeleted = true;
+      engine.projectId = null;
+    }
+  },
   onToast: showToast,
 });
 
 document.getElementById('btn-open-gallery').addEventListener('click', async () => {
   closeAllPopovers();
-  await saveProject(engine.exportProjectData());
+  if (!studioProjectDeleted && engine.projectId) {
+    await saveProject(engine.exportProjectData());
+  }
   await galleryUI.refresh();
   studioScreen.classList.add('hidden');
   galleryScreen.classList.remove('hidden');
   store.set({ screen: 'gallery' });
 });
 
-document.getElementById('btn-replay-splash')?.addEventListener('click', () => {
-  runNaqshaSplash();
-});
-
 // ==================== TOP BAR BUTTONS ====================
-document.getElementById('btn-tool-actions').addEventListener('click', (e) => {
-  e.stopPropagation();
-  togglePopover('popover-actions', e.currentTarget);
-});
-document.getElementById('btn-tool-adjustments').addEventListener('click', (e) => {
-  e.stopPropagation();
-  togglePopover('popover-adjustments', e.currentTarget);
-});
-document.getElementById('btn-tool-layers').addEventListener('click', (e) => {
-  e.stopPropagation();
-  togglePopover('popover-layers', e.currentTarget);
-});
+document.getElementById('btn-tool-actions').addEventListener('click', (e) => { e.stopPropagation(); togglePopover('popover-actions', e.currentTarget); });
+document.getElementById('btn-tool-adjustments').addEventListener('click', (e) => { e.stopPropagation(); togglePopover('popover-adjustments', e.currentTarget); });
+document.getElementById('btn-tool-layers').addEventListener('click', (e) => { e.stopPropagation(); togglePopover('popover-layers', e.currentTarget); });
 document.getElementById('btn-tool-selection').addEventListener('click', () => setTool('selection'));
 document.getElementById('btn-tool-transform').addEventListener('click', () => setTool('transform'));
 document.getElementById('btn-tool-brush').addEventListener('click', (e) => { e.stopPropagation(); setTool('brush', true); });
 document.getElementById('btn-tool-smudge').addEventListener('click', (e) => { e.stopPropagation(); setTool('smudge', true); });
 document.getElementById('btn-tool-eraser').addEventListener('click', (e) => { e.stopPropagation(); setTool('eraser', true); });
 document.getElementById('btn-eyedropper').addEventListener('click', () => setTool(store.get('tool') === 'eyedropper' ? 'brush' : 'eyedropper'));
-document.getElementById('btn-undo').addEventListener('click', () => { if (engine.undo()) showToast('تراجع — Undo'); });
-document.getElementById('btn-redo').addEventListener('click', () => { if (engine.redo()) showToast('إعادة — Redo'); });
+document.getElementById('btn-undo').addEventListener('click', () => { if (engine.undo()) showToast(i18n.getLang() === 'en' ? 'Undo' : 'تراجع'); });
+document.getElementById('btn-redo').addEventListener('click', () => { if (engine.redo()) showToast(i18n.getLang() === 'en' ? 'Redo' : 'إعادة'); });
 document.getElementById('btn-zoom-reset').addEventListener('click', () => engine.fitToViewport());
 
-// ==================== COLOR CIRCLE: TAP OR DRAG FOR COLORDROP ====================
+// ==================== COLOR CIRCLE & COLORDROP ====================
 const colorBtn = document.getElementById('btn-tool-color');
 const dropGhost = document.getElementById('colordrop-ghost');
 let colorDragStart = null;
@@ -442,8 +480,7 @@ colorBtn.addEventListener('pointerdown', (e) => {
 });
 colorBtn.addEventListener('pointermove', (e) => {
   if (!colorDragStart) return;
-  const dist = Math.hypot(e.clientX - colorDragStart.x, e.clientY - colorDragStart.y);
-  if (dist > 14) {
+  if (Math.hypot(e.clientX - colorDragStart.x, e.clientY - colorDragStart.y) > 14) {
     colorDragging = true;
     closeAllPopovers();
     dropGhost.classList.remove('hidden');
@@ -458,8 +495,7 @@ colorBtn.addEventListener('pointerup', (e) => {
     dropGhost.classList.add('hidden');
     const pt = engine.screenToCanvas(e.clientX, e.clientY);
     if (pt.x >= 0 && pt.y >= 0 && pt.x < engine.width && pt.y < engine.height) {
-      const ok = engine.colorDropAt(pt.x, pt.y, store.get('color'), 44);
-      showToast(ok ? 'ColorDrop: تم التعبئة السريعة!' : 'لم تتغير المنطقة');
+      engine.colorDropAt(pt.x, pt.y, store.get('color'), 44);
     }
   } else {
     togglePopover('popover-color', colorBtn);
@@ -487,31 +523,21 @@ function bindVerticalSlider(trackId, fillId, thumbId, miniId, onChange) {
   function updateFromEvent(e) {
     const r = track.getBoundingClientRect();
     const frac = 1 - (e.clientY - r.top) / r.height;
-    const pct = setPercent(frac * 100);
-    onChange(pct);
+    onChange(setPercent(frac * 100));
   }
 
-  track.addEventListener('pointerdown', (e) => {
-    e.stopPropagation();
-    track.setPointerCapture(e.pointerId);
-    updateFromEvent(e);
-  });
-  track.addEventListener('pointermove', (e) => {
-    if (e.buttons) updateFromEvent(e);
-  });
-
+  track.addEventListener('pointerdown', (e) => { e.stopPropagation(); track.setPointerCapture(e.pointerId); updateFromEvent(e); });
+  track.addEventListener('pointermove', (e) => { if (e.buttons) updateFromEvent(e); });
   return { setPercent };
 }
 
 const sizeSliderCtrl = bindVerticalSlider('size-slider-track', 'size-slider-fill', 'size-slider-thumb', 'size-mini-val', (pct) => {
   const px = Math.round(2 + Math.pow(pct / 100, 1.55) * 178);
   store.set({ brushSize: px });
-  showToast(`حجم الفرشاة: ${pct}% (${px}px)`);
 });
 
 const opacitySliderCtrl = bindVerticalSlider('opacity-slider-track', 'opacity-slider-fill', 'opacity-slider-thumb', 'opacity-mini-val', (pct) => {
   store.set({ brushOpacity: pct });
-  showToast(`الشفافية: ${pct}%`);
 });
 
 function syncSidebarSliders() {
@@ -521,7 +547,7 @@ function syncSidebarSliders() {
   opacitySliderCtrl.setPercent(store.get('brushOpacity'));
 }
 
-// ==================== SELECTION & TRANSFORM CONTEXT BARS ====================
+// ==================== SELECTION & TRANSFORM BARS ====================
 document.querySelectorAll('#selection-bar .ctx-btn[data-sel]').forEach((b) => {
   b.addEventListener('click', () => {
     store.set({ selectionMode: b.dataset.sel });
@@ -529,54 +555,26 @@ document.querySelectorAll('#selection-bar .ctx-btn[data-sel]').forEach((b) => {
   });
 });
 document.getElementById('btn-sel-invert').addEventListener('click', () => {
-  if (engine.selectionPath) {
-    engine.setSelection(engine.selectionPath, !engine.selectionInverted);
-    showToast('تم عكس التحديد');
-  }
+  if (engine.selectionPath) engine.setSelection(engine.selectionPath, !engine.selectionInverted);
 });
-document.getElementById('btn-sel-fill').addEventListener('click', () => {
-  engine.fillLayer(store.get('color'));
-  showToast('تم ملء منطقة التحديد');
-});
-document.getElementById('btn-sel-clear').addEventListener('click', () => {
-  engine.clearSelectedPixels();
-  showToast('تم مسح محتوى التحديد');
-});
-document.getElementById('btn-sel-deselect').addEventListener('click', () => {
-  engine.clearSelection();
-  setTool('brush');
-});
+document.getElementById('btn-sel-fill').addEventListener('click', () => engine.fillLayer(store.get('color')));
+document.getElementById('btn-sel-clear').addEventListener('click', () => engine.clearSelectedPixels());
+document.getElementById('btn-sel-deselect').addEventListener('click', () => { engine.clearSelection(); setTool('brush'); });
 
-document.getElementById('btn-tr-flip-h').addEventListener('click', () => {
-  if (engine.transformState) engine.updateTransform({ scaleX: -engine.transformState.scaleX });
-});
-document.getElementById('btn-tr-flip-v').addEventListener('click', () => {
-  if (engine.transformState) engine.updateTransform({ scaleY: -engine.transformState.scaleY });
-});
-document.getElementById('btn-tr-rot45').addEventListener('click', () => {
-  if (engine.transformState) engine.updateTransform({ rotation: engine.transformState.rotation + Math.PI / 4 });
-});
-document.getElementById('btn-tr-fit').addEventListener('click', () => {
-  if (engine.transformState) engine.updateTransform({ tx: 0, ty: 0, scaleX: 1, scaleY: 1, rotation: 0 });
-});
-document.getElementById('btn-tr-reset').addEventListener('click', () => {
-  if (engine.transformState) engine.updateTransform({ tx: 0, ty: 0, scaleX: 1, scaleY: 1, rotation: 0 });
-});
-document.getElementById('btn-tr-apply').addEventListener('click', () => {
-  engine.commitTransform();
-  document.getElementById('transform-bar').classList.add('hidden');
-  setTool('brush');
-  showToast('تم تطبيق التحويل');
-});
+document.getElementById('btn-tr-flip-h').addEventListener('click', () => { if (engine.transformState) engine.updateTransform({ scaleX: -engine.transformState.scaleX }); });
+document.getElementById('btn-tr-flip-v').addEventListener('click', () => { if (engine.transformState) engine.updateTransform({ scaleY: -engine.transformState.scaleY }); });
+document.getElementById('btn-tr-rot45').addEventListener('click', () => { if (engine.transformState) engine.updateTransform({ rotation: engine.transformState.rotation + Math.PI / 4 }); });
+document.getElementById('btn-tr-fit').addEventListener('click', () => { if (engine.transformState) engine.updateTransform({ tx: 0, ty: 0, scaleX: 1, scaleY: 1, rotation: 0 }); });
+document.getElementById('btn-tr-reset').addEventListener('click', () => { if (engine.transformState) engine.updateTransform({ tx: 0, ty: 0, scaleX: 1, scaleY: 1, rotation: 0 }); });
+document.getElementById('btn-tr-apply').addEventListener('click', () => { engine.commitTransform(); document.getElementById('transform-bar').classList.add('hidden'); setTool('brush'); });
 
-// ==================== SAMSUNG TAB S6 S-PEN SIDE BUTTON & CANVAS GESTURES ====================
+// ==================== S-PEN & CANVAS POINTER GESTURES ====================
 const viewport = document.getElementById('canvas-viewport');
 const cursorRing = document.getElementById('brush-cursor-ring');
 const qalamBladeLine = document.getElementById('qalam-blade-line');
 const spenRotBadge = document.getElementById('spen-rot-badge');
 const loupeEl = document.getElementById('eyedropper-loupe');
 
-// Suppress Android/browser right-click menu so Samsung S-Pen barrel button NEVER triggers a menu!
 viewport.addEventListener('contextmenu', (e) => e.preventDefault());
 
 let spacePressed = false;
@@ -588,15 +586,9 @@ let transformDrag = null;
 let activePointers = new Map();
 let pinchStart = null;
 let multiTapTracker = { maxFingers: 0, startTime: 0, moved: false };
-
-// Samsung Tab S6 S-Pen Barrel Button State:
-// - Hover + barrel button pressed OR Right-Click drag -> Live Qalam Nib Rotation & Thickness Spin!
-// - Quick click (<220ms, minimal move) of S-Pen side button -> Opens Floating Qalam Quick Dial!
-// - Holding S-Pen side button WHILE WRITING -> Dynamically twists Qalam angle & thickness mid-stroke!
 let spenAdjustState = null;
 
 function isSpenBarrelEvent(e) {
-  // Samsung S-Pen barrel button reports button 2 or 5, or buttons mask 2 (secondary) / 32 (eraser-barrel)
   const isPenSecondary = e.pointerType === 'pen' && ((e.buttons & 2) !== 0 || (e.buttons & 32) !== 0 || e.button === 2 || e.button === 5);
   const isMouseRight = e.pointerType === 'mouse' && ((e.buttons & 2) !== 0 || e.button === 2);
   return isPenSecondary || isMouseRight;
@@ -629,7 +621,7 @@ function updateQalamCursorVisual(clientX, clientY, spinning = false) {
 
   spenRotBadge.classList.toggle('hidden', !spinning);
   if (spinning) {
-    spenRotBadge.textContent = `⟳ قصب ${Math.round(ang)}° • سمك ${Math.round(sizePx)}px`;
+    spenRotBadge.textContent = `${Math.round(ang)}° • ${Math.round(sizePx)}px`;
   }
 }
 
@@ -640,13 +632,6 @@ viewport.addEventListener('pointerdown', (e) => {
   viewport.setPointerCapture(e.pointerId);
   activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
 
-  // Auto-hint S-Pen detected on Samsung Tab S6
-  if (e.pointerType === 'pen' && !window._spenDetectedOnce) {
-    window._spenDetectedOnce = true;
-    showToast('تم التعرف على قلم التابلت S-Pen — اضغط الزر الجانبي لتدوير سن القصب والسمك');
-  }
-
-  // Multi-touch Tracking (2-finger Undo / 3-finger Redo / Pinch Zoom & Rotate!)
   if (e.pointerType === 'touch') {
     if (activePointers.size === 1) {
       multiTapTracker = { maxFingers: 1, startTime: performance.now(), moved: false };
@@ -671,7 +656,6 @@ viewport.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // Samsung Tab S6 S-Pen Barrel Button Pressed -> Rotate Qalam Nib & Control Thickness!
   if (isSpenBarrelEvent(e)) {
     spenAdjustState = {
       sx: e.clientX,
@@ -685,19 +669,16 @@ viewport.addEventListener('pointerdown', (e) => {
     return;
   }
 
-  // Tablet Palm Rejection: when S-Pen Only is active, single finger pans safely without drawing!
   if (store.get('palmRejection') && e.pointerType === 'touch') {
     panDrag = { sx: e.clientX, sy: e.clientY, px: engine.panX, py: engine.panY };
     return;
   }
 
-  // Panning (Space + Drag or Middle Mouse Button)
   if (spacePressed || e.button === 1) {
     panDrag = { sx: e.clientX, sy: e.clientY, px: engine.panX, py: engine.panY };
     return;
   }
 
-  // Canvas Rotation (R + Drag)
   if (rKeyPressed) {
     rotDrag = { sx: e.clientX, baseRot: engine.rotation };
     return;
@@ -710,32 +691,18 @@ viewport.addEventListener('pointerdown', (e) => {
     updateEyedropperLoupe(e.clientX, e.clientY, canvasPt);
     return;
   }
-
   if (tool === 'selection') {
     selectionDraft = { mode: store.get('selectionMode'), start: canvasPt, points: [canvasPt] };
     return;
   }
-
   if (tool === 'transform' && engine.transformState) {
-    transformDrag = {
-      sx: canvasPt.x,
-      sy: canvasPt.y,
-      tx: engine.transformState.tx,
-      ty: engine.transformState.ty,
-    };
+    transformDrag = { sx: canvasPt.x, sy: canvasPt.y, tx: engine.transformState.tx, ty: engine.transformState.ty };
     return;
   }
 
-  // Paint / Smudge / Eraser
   const brush = getBrushById(store.get('brushes'), store.get('activeBrushId'));
   engine.beginStroke(
-    {
-      x: canvasPt.x,
-      y: canvasPt.y,
-      pressure: e.pressure,
-      nibAngle: store.get('nibAngle'),
-      size: store.get('brushSize'),
-    },
+    { x: canvasPt.x, y: canvasPt.y, pressure: e.pressure, nibAngle: store.get('nibAngle'), size: store.get('brushSize') },
     {
       brush,
       size: store.get('brushSize'),
@@ -750,7 +717,6 @@ viewport.addEventListener('pointerdown', (e) => {
 });
 
 viewport.addEventListener('pointermove', (e) => {
-  // Samsung S-Pen Hover + Side Button Pressed (adjusts Qalam angle & thickness even while hovering!)
   if (e.pointerType === 'pen' && !engine.isDrawing && ((e.buttons & 2) !== 0 || (e.buttons & 32) !== 0)) {
     if (!spenAdjustState) {
       spenAdjustState = {
@@ -764,13 +730,10 @@ viewport.addEventListener('pointermove', (e) => {
     }
   }
 
-  // Live S-Pen Qalam Nib Rotation & Thickness Control!
   if (spenAdjustState) {
     const dx = e.clientX - spenAdjustState.sx;
     const dy = e.clientY - spenAdjustState.sy;
     if (Math.hypot(dx, dy) > 6) spenAdjustState.moved = true;
-
-    // Horizontal motion rotates Qalam angle (0°..180°), Vertical motion scales stroke thickness (4..160px)
     const nextAngle = ((spenAdjustState.baseAngle + dx * 0.65) % 180 + 180) % 180;
     const nextSize = Math.max(4, Math.min(160, Math.round(spenAdjustState.baseSize - dy * 0.45)));
     store.set({ nibAngle: Math.round(nextAngle), brushSize: nextSize });
@@ -846,10 +809,7 @@ viewport.addEventListener('pointermove', (e) => {
   }
 
   if (transformDrag && engine.transformState) {
-    engine.updateTransform({
-      tx: transformDrag.tx + (canvasPt.x - transformDrag.sx),
-      ty: transformDrag.ty + (canvasPt.y - transformDrag.sy),
-    });
+    engine.updateTransform({ tx: transformDrag.tx + (canvasPt.x - transformDrag.sx), ty: transformDrag.ty + (canvasPt.y - transformDrag.sy) });
     return;
   }
 
@@ -860,7 +820,6 @@ viewport.addEventListener('pointermove', (e) => {
       let dynamicAngle = store.get('nibAngle');
       let dynamicSize = store.get('brushSize');
 
-      // If user holds Samsung S-Pen side button WHILE WRITING, dynamically rotate Qalam nib using pen tilt/twist!
       const barrelHeldWhileWriting = ce.pointerType === 'pen' && ((ce.buttons & 2) !== 0 || (ce.buttons & 32) !== 0);
       if (barrelHeldWhileWriting) {
         const tiltDelta = (ce.tiltX || 0) * 1.1;
@@ -872,13 +831,7 @@ viewport.addEventListener('pointermove', (e) => {
         dynamicAngle = ce.twist % 180;
       }
 
-      engine.continueStroke({
-        x: cpt.x,
-        y: cpt.y,
-        pressure: ce.pressure,
-        nibAngle: dynamicAngle,
-        size: dynamicSize,
-      });
+      engine.continueStroke({ x: cpt.x, y: cpt.y, pressure: ce.pressure, nibAngle: dynamicAngle, size: dynamicSize });
     }
   }
 });
@@ -886,32 +839,23 @@ viewport.addEventListener('pointermove', (e) => {
 viewport.addEventListener('pointerup', (e) => {
   activePointers.delete(e.pointerId);
 
-  // Two-finger Tap = Undo, Three-finger Tap = Redo (Exact Procreate Tablet Gestures!)
   if (e.pointerType === 'touch' && activePointers.size === 0 && !multiTapTracker.moved) {
     const dt = performance.now() - multiTapTracker.startTime;
     if (dt < 280) {
-      if (multiTapTracker.maxFingers === 2) {
-        if (engine.undo()) showToast('تراجع بإصبعين — Undo');
-      } else if (multiTapTracker.maxFingers >= 3) {
-        if (engine.redo()) showToast('إعادة بـ 3 أصابع — Redo');
-      }
+      if (multiTapTracker.maxFingers === 2) engine.undo();
+      else if (multiTapTracker.maxFingers >= 3) engine.redo();
     }
     multiTapTracker.maxFingers = 0;
   }
 
   if (activePointers.size < 2) pinchStart = null;
 
-  // Release S-Pen Barrel Adjustment Mode
   if (spenAdjustState) {
     const dt = performance.now() - spenAdjustState.startTime;
     const wasQuickTap = !spenAdjustState.moved && dt < 260;
     spenAdjustState = null;
     updateQalamCursorVisual(e.clientX, e.clientY, false);
-    if (wasQuickTap) {
-      calligraphyBarUI.openSpenDialAt(e.clientX, e.clientY);
-    } else {
-      showToast(`قصب ${Math.round(store.get('nibAngle'))}° • سمك ${Math.round(store.get('brushSize'))}px`);
-    }
+    if (wasQuickTap) calligraphyBarUI.openSpenDialAt(e.clientX, e.clientY);
     return;
   }
 
@@ -921,30 +865,18 @@ viewport.addEventListener('pointerup', (e) => {
   if (!loupeEl.classList.contains('hidden')) {
     const picked = loupeEl.dataset.hex;
     loupeEl.classList.add('hidden');
-    if (picked) {
-      setActiveColor(picked, true);
-      showToast(`تم التقاط اللون ${picked.toUpperCase()}`);
-    }
+    if (picked) setActiveColor(picked, true);
     if (store.get('tool') === 'eyedropper') setTool('brush');
     return;
   }
 
   if (selectionDraft) {
-    if (selectionDraft.points.length >= 3) {
-      engine.setSelection(selectionDraft.points, false);
-    }
+    if (selectionDraft.points.length >= 3) engine.setSelection(selectionDraft.points, false);
     selectionDraft = null;
     return;
   }
-
-  if (transformDrag) {
-    transformDrag = null;
-    return;
-  }
-
-  if (engine.isDrawing) {
-    engine.endStroke();
-  }
+  if (transformDrag) { transformDrag = null; return; }
+  if (engine.isDrawing) engine.endStroke();
 });
 
 viewport.addEventListener('pointerleave', () => {
@@ -956,14 +888,10 @@ viewport.addEventListener('wheel', (e) => {
   e.preventDefault();
   if (store.get('tool') === 'transform' && engine.transformState) {
     const factor = e.deltaY < 0 ? 1.06 : 0.94;
-    engine.updateTransform({
-      scaleX: engine.transformState.scaleX * factor,
-      scaleY: engine.transformState.scaleY * factor,
-    });
+    engine.updateTransform({ scaleX: engine.transformState.scaleX * factor, scaleY: engine.transformState.scaleY * factor });
     return;
   }
-  const factor = e.deltaY < 0 ? 1.12 : 0.89;
-  engine.zoomAt(factor, e.clientX, e.clientY);
+  engine.zoomAt(e.deltaY < 0 ? 1.12 : 0.89, e.clientX, e.clientY);
 }, { passive: false });
 
 function updateEyedropperLoupe(clientX, clientY, canvasPt) {
@@ -977,16 +905,15 @@ function updateEyedropperLoupe(clientX, clientY, canvasPt) {
   loupeEl.querySelector('.loupe-hex').textContent = hex.toUpperCase();
 }
 
-// ==================== KEYBOARD SHORTCUTS ====================
 window.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'SELECT') return;
   if (e.code === 'Space') { spacePressed = true; viewport.style.cursor = 'grab'; e.preventDefault(); }
-  if (e.key === 'r' || e.key === 'R') { rKeyPressed = true; }
+  if (e.key === 'r' || e.key === 'R') rKeyPressed = true;
 
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
     e.preventDefault();
-    if (e.shiftKey) { if (engine.redo()) showToast('إعادة — Redo'); }
-    else { if (engine.undo()) showToast('تراجع — Undo'); }
+    if (e.shiftKey) engine.redo();
+    else engine.undo();
     return;
   }
   if (e.key.toLowerCase() === 'b') setTool('brush');
@@ -1011,7 +938,7 @@ window.addEventListener('keydown', (e) => {
 
 window.addEventListener('keyup', (e) => {
   if (e.code === 'Space') { spacePressed = false; viewport.style.cursor = 'crosshair'; }
-  if (e.key === 'r' || e.key === 'R') { rKeyPressed = false; }
+  if (e.key === 'r' || e.key === 'R') rKeyPressed = false;
 });
 
 window.addEventListener('resize', () => {
@@ -1025,24 +952,21 @@ function isColorDark(hex) {
   return (0.299 * r + 0.587 * g + 0.114 * b) < 120;
 }
 
-// ==================== REGISTER OFFLINE PWA SERVICE WORKER ====================
 if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
   navigator.serviceWorker.register('./sw.js').catch(() => {});
 }
 
-// ==================== BOOTSTRAP APPLICATION ====================
+// ==================== DIRECT INSTANT BOOT (NO SPLASH SCREEN) ====================
 async function boot() {
-  // Play professional animated Thuluth splash screen + loud Oriental Qanun music on EVERY launch!
-  runNaqshaSplash();
-
   const savedTheme = await loadSetting('theme', 'dark');
   store.set({ theme: savedTheme });
   document.documentElement.setAttribute('data-theme', savedTheme);
 
+  const savedLang = await loadSetting('lang', 'ar');
+  applyLanguage(savedLang);
+
   const savedSmooth = await loadSetting('smoothingConfig', null);
-  if (savedSmooth) {
-    Object.assign(engine.smoothingConfig, savedSmooth);
-  }
+  if (savedSmooth) Object.assign(engine.smoothingConfig, savedSmooth);
   syncSmoothingUI();
 
   const projects = await galleryUI.refresh();
@@ -1050,7 +974,11 @@ async function boot() {
   if (initialProj) {
     await openProjectInStudio(initialProj);
   } else {
-    engine.initCanvas(1400, 1000, '#f5f4f0', { name: 'ليلة القدر', guideType: 'calligraphy' });
+    // Gallery was intentionally emptied by user -> open cleanly on Gallery empty state
+    studioScreen.classList.add('hidden');
+    galleryScreen.classList.remove('hidden');
+    store.set({ screen: 'gallery' });
+    studioProjectDeleted = true;
   }
 
   setActiveColor(isColorDark(engine.backgroundColor) ? '#e5b84b' : '#0e0e11', false);
@@ -1059,7 +987,7 @@ async function boot() {
   brushUI.refresh();
 
   setInterval(() => {
-    if (store.get('screen') === 'studio' && engine.projectId) {
+    if (store.get('screen') === 'studio' && !studioProjectDeleted && engine.projectId) {
       saveProject(engine.exportProjectData()).catch(() => {});
     }
   }, 25000);

@@ -1,10 +1,13 @@
 /**
- * Procreate Gallery Screen + Starter Calligraphy & Painting Artworks Generator
- * Generates rich starter artworks locally on first launch (100% offline, zero external images).
+ * Naqsha Gallery Screen
+ * Features:
+ *  - Select, Select All / Deselect All, Duplicate, Export, Permanent Delete / Delete All
+ *  - Deleted artworks NEVER return after deletion or reload (persistent startersSeeded flag)
+ *  - Full Arabic / English bilingual labels
  */
 
 import { CANVAS_PRESETS } from '../state/store.js';
-import { listProjects, saveProject, deleteProject, getProject } from '../state/storage.js';
+import { listProjects, saveProject, deleteProject, getProject, loadSetting, saveSetting } from '../state/storage.js';
 import { drawTashkeelStamp } from '../brushes/tashkeelVectors.js';
 import { exportProjectJson } from '../engine/exporter.js';
 
@@ -31,7 +34,6 @@ function createStarterCalligraphyWhite() {
   layerC.width = w; layerC.height = h;
   const ctx = layerC.getContext('2d');
 
-  // Subtle baseline like Image 1
   ctx.save();
   ctx.strokeStyle = 'rgba(20,20,24,0.22)';
   ctx.lineWidth = 1.5;
@@ -40,15 +42,13 @@ function createStarterCalligraphyWhite() {
   ctx.lineTo(1260, 590);
   ctx.stroke();
 
-  // Crisp calligraphic Arabic composition "ليلة القدر"
   ctx.fillStyle = '#0e0e11';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.direction = 'rtl';
-  ctx.font = '700 220px "Traditional Arabic", "Amiri", "Sakkal Majalla", serif';
+  ctx.font = '700 220px "Amiri", "Noto Naskh Arabic", "Traditional Arabic", serif';
   ctx.fillText('ليلة القدر', w * 0.5, h * 0.48);
 
-  // Decorative calligraphy diacritics stamps
   drawTashkeelStamp(ctx, 'fatha', w * 0.68, h * 0.31, 24, '#0e0e11', -10);
   drawTashkeelStamp(ctx, 'sukoon', w * 0.58, h * 0.32, 20, '#0e0e11', 0);
   drawTashkeelStamp(ctx, 'mizan-v', w * 0.37, h * 0.31, 22, '#0e0e11', 0);
@@ -65,7 +65,7 @@ function createStarterCalligraphyWhite() {
 
   return {
     id: 'starter_laylat_alqadr',
-    name: 'ليلة القدر — خط كلاسيكي',
+    name: 'ليلة القدر',
     width: w,
     height: h,
     dpi: 300,
@@ -77,7 +77,7 @@ function createStarterCalligraphyWhite() {
     updatedAt: Date.now(),
     layers: [{
       id: 'l_starter_1',
-      name: 'الخط الأساسي',
+      name: 'الطبقة 1',
       visible: true,
       opacity: 1,
       blendMode: 'source-over',
@@ -96,7 +96,6 @@ function createStarterGoldManuscript() {
   layerC.width = w; layerC.height = h;
   const ctx = layerC.getContext('2d');
 
-  // Metallic gold gradient (Images 11 & 15)
   const grad = ctx.createLinearGradient(250, 200, 1150, 820);
   grad.addColorStop(0, '#fff0a8');
   grad.addColorStop(0.28, '#e8b948');
@@ -104,7 +103,6 @@ function createStarterGoldManuscript() {
   grad.addColorStop(0.8, '#f7dc7a');
   grad.addColorStop(1, '#8c5a0d');
 
-  // Ornamental golden frame circle
   ctx.save();
   ctx.strokeStyle = grad;
   ctx.lineWidth = 6;
@@ -120,9 +118,9 @@ function createStarterGoldManuscript() {
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.direction = 'rtl';
-  ctx.font = 'italic 700 210px "Andalus", "Traditional Arabic", serif';
+  ctx.font = 'italic 700 210px "Amiri", "Andalus", "Traditional Arabic", serif';
   ctx.fillText('بسم الله', w * 0.5, h * 0.44);
-  ctx.font = '700 120px "Traditional Arabic", serif';
+  ctx.font = '700 120px "Amiri", "Traditional Arabic", serif';
   ctx.fillText('الرحمن الرحيم', w * 0.5, h * 0.62);
 
   drawTashkeelStamp(ctx, 'shadda', w * 0.42, h * 0.28, 28, '#f5d46e', 0);
@@ -139,7 +137,7 @@ function createStarterGoldManuscript() {
 
   return {
     id: 'starter_gold_manuscript',
-    name: 'مخطوطة ذهبية — ثلث وديواني',
+    name: 'مخطوطة ذهبية',
     width: w,
     height: h,
     dpi: 300,
@@ -151,7 +149,7 @@ function createStarterGoldManuscript() {
     updatedAt: Date.now() - 1000,
     layers: [{
       id: 'l_starter_2',
-      name: 'تذهيب ديواني',
+      name: 'الطبقة 1',
       visible: true,
       opacity: 1,
       blendMode: 'source-over',
@@ -170,7 +168,6 @@ function createStarterKuficTatreez() {
   bgLayer.width = w; bgLayer.height = h;
   const bctx = bgLayer.getContext('2d');
 
-  // Traditional red Tatreez diamond star motif in background (Image 8!)
   const tile = 150;
   bctx.strokeStyle = 'rgba(185, 34, 46, 0.34)';
   bctx.lineWidth = 4;
@@ -190,14 +187,12 @@ function createStarterKuficTatreez() {
     }
   }
 
-  // Crisp Geometric Square Kufic motif (ق / فن)
   const kuficLayer = document.createElement('canvas');
   kuficLayer.width = w; kuficLayer.height = h;
   const kctx = kuficLayer.getContext('2d');
   const cell = 48;
   const ox = 360, oy = 336;
   const blocks = [
-    // Geometric Kufic stylized "حق / خط"
     [0,0],[1,0],[2,0],[3,0],[4,0],[5,0],[6,0],[7,0],[8,0],
     [0,1],[8,1],
     [0,2],[2,2],[3,2],[4,2],[5,2],[6,2],[8,2],
@@ -223,7 +218,7 @@ function createStarterKuficTatreez() {
 
   return {
     id: 'starter_kufic_grid',
-    name: 'كوفي مربع وتطريز',
+    name: 'كوفي مربع',
     width: w,
     height: h,
     dpi: 300,
@@ -234,8 +229,8 @@ function createStarterKuficTatreez() {
     thumbnail: makeThumb(preview),
     updatedAt: Date.now() - 2000,
     layers: [
-      { id: 'l_kuf_bg', name: 'خلفية تطريز', visible: true, opacity: 1, blendMode: 'source-over', alphaLock: false, clippingMask: false, reference: false, locked: false, dataUrl: bgLayer.toDataURL('image/png') },
-      { id: 'l_kuf_main', name: 'الخط الكوفي المربع', visible: true, opacity: 1, blendMode: 'source-over', alphaLock: false, clippingMask: false, reference: false, locked: false, dataUrl: kuficLayer.toDataURL('image/png') },
+      { id: 'l_kuf_bg', name: 'الخلفية', visible: true, opacity: 1, blendMode: 'source-over', alphaLock: false, clippingMask: false, reference: false, locked: false, dataUrl: bgLayer.toDataURL('image/png') },
+      { id: 'l_kuf_main', name: 'الخط الكوفي', visible: true, opacity: 1, blendMode: 'source-over', alphaLock: false, clippingMask: false, reference: false, locked: false, dataUrl: kuficLayer.toDataURL('image/png') },
     ],
   };
 }
@@ -246,7 +241,6 @@ function createStarterCloudPainting() {
   layerC.width = w; layerC.height = h;
   const ctx = layerC.getContext('2d');
 
-  // Fluffy cumulus cloud composition (Image 4!)
   const puffs = [
     [620, 420, 210, '#ffffff'],
     [770, 450, 230, '#f3f8ff'],
@@ -278,7 +272,7 @@ function createStarterCloudPainting() {
 
   return {
     id: 'starter_clouds',
-    name: 'سحاب وسماء — رسم رقمي',
+    name: 'سحاب وسماء',
     width: w,
     height: h,
     dpi: 300,
@@ -290,7 +284,7 @@ function createStarterCloudPainting() {
     updatedAt: Date.now() - 3000,
     layers: [{
       id: 'l_cloud_1',
-      name: 'السحاب',
+      name: 'الطبقة 1',
       visible: true,
       opacity: 1,
       blendMode: 'source-over',
@@ -303,11 +297,12 @@ function createStarterCloudPainting() {
   };
 }
 
-export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, onToggleTheme, onToast }) {
+export function initGalleryView({ i18n, onOpenProject, onCreateCanvas, onImportFile, onToggleTheme, onToggleLang, onDeletedProjects, onToast }) {
   const galleryScreen = document.getElementById('gallery-screen');
   const gridEl = document.getElementById('gallery-grid');
   const selectBar = document.getElementById('gallery-select-bar');
   const selectCount = document.getElementById('gallery-select-count');
+  const selectAllBtn = document.getElementById('btn-gal-select-all');
   const newPopover = document.getElementById('new-canvas-popover');
   const presetsList = document.getElementById('canvas-presets-list');
   const customForm = document.getElementById('custom-canvas-form');
@@ -316,7 +311,6 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
   const selectedIds = new Set();
   let projectsCache = [];
 
-  // Populate New Canvas presets
   presetsList.innerHTML = '';
   for (const preset of CANVAS_PRESETS) {
     const btn = document.createElement('button');
@@ -348,7 +342,7 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
   });
 
   document.getElementById('btn-create-custom-canvas').addEventListener('click', () => {
-    const name = document.getElementById('cc-name').value.trim() || 'لوحة جديدة';
+    const name = document.getElementById('cc-name').value.trim() || i18n.t('newCanvas');
     const width = Number(document.getElementById('cc-width').value) || 1600;
     const height = Number(document.getElementById('cc-height').value) || 1200;
     const dpi = Number(document.getElementById('cc-dpi').value) || 300;
@@ -358,11 +352,21 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
   });
 
   document.getElementById('btn-gallery-theme').addEventListener('click', onToggleTheme);
+  document.getElementById('btn-gallery-lang').addEventListener('click', onToggleLang);
 
   document.getElementById('btn-gallery-select').addEventListener('click', () => {
     selectMode = !selectMode;
     selectedIds.clear();
     selectBar.classList.toggle('hidden', !selectMode);
+    renderGrid();
+  });
+
+  selectAllBtn.addEventListener('click', () => {
+    if (selectedIds.size === projectsCache.length && projectsCache.length > 0) {
+      selectedIds.clear();
+    } else {
+      projectsCache.forEach((p) => selectedIds.add(p.id));
+    }
     renderGrid();
   });
 
@@ -377,12 +381,11 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
     for (const id of selectedIds) {
       const p = await getProject(id);
       if (p) {
-        await saveProject({ ...p, id: `proj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: `${p.name} (نسخة)` });
+        await saveProject({ ...p, id: `proj_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, name: `${p.name} (2)` });
       }
     }
     selectedIds.clear();
     await refresh();
-    onToast('تم تكرار اللوحات المحددة');
   });
 
   document.getElementById('btn-gal-export').addEventListener('click', async () => {
@@ -390,16 +393,25 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
       const p = await getProject(id);
       if (p) exportProjectJson(p);
     }
-    onToast('تم تصدير ملفات المشروع محلياً');
   });
 
   document.getElementById('btn-gal-delete').addEventListener('click', async () => {
-    for (const id of selectedIds) {
+    if (selectedIds.size === 0) return;
+    const deletedList = Array.from(selectedIds);
+    // Mark seeded flag permanently true so deleted artworks NEVER regenerate
+    await saveSetting('startersSeeded', true);
+    for (const id of deletedList) {
       await deleteProject(id);
     }
     selectedIds.clear();
+    onDeletedProjects?.(deletedList);
     await refresh();
-    onToast('تم حذف اللوحات المحددة');
+    if (projectsCache.length === 0) {
+      selectMode = false;
+      selectBar.classList.add('hidden');
+      renderGrid();
+    }
+    onToast(i18n.getLang() === 'en' ? 'Deleted permanently' : 'تم الحذف نهائياً');
   });
 
   document.getElementById('btn-gallery-import').addEventListener('click', () => {
@@ -422,8 +434,26 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
   });
 
   function renderGrid() {
-    selectCount.textContent = `${selectedIds.size} محدد`;
+    selectCount.textContent = i18n.t('selectedCount', selectedIds.size);
+    const allSelected = projectsCache.length > 0 && selectedIds.size === projectsCache.length;
+    selectAllBtn.textContent = allSelected ? i18n.t('deselectAll') : i18n.t('selectAll');
+
     gridEl.innerHTML = '';
+    if (projectsCache.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'gallery-empty-state';
+      empty.innerHTML = `
+        <img src="./assets/logo-naqsha.png" alt="Naqsha" class="empty-logo" />
+        <p>${i18n.t('galleryEmpty')}</p>
+        <button class="pro-primary-btn" id="btn-empty-create">+ ${i18n.t('newCanvas')}</button>
+      `;
+      empty.querySelector('#btn-empty-create').addEventListener('click', () => {
+        onCreateCanvas(CANVAS_PRESETS[1]);
+      });
+      gridEl.appendChild(empty);
+      return;
+    }
+
     for (const proj of projectsCache) {
       const card = document.createElement('div');
       card.className = `artwork-card${selectedIds.has(proj.id) ? ' selected' : ''}`;
@@ -452,17 +482,18 @@ export function initGalleryView({ onOpenProject, onCreateCanvas, onImportFile, o
 
   async function refresh() {
     projectsCache = await listProjects();
-    if (projectsCache.length === 0) {
+    const alreadySeeded = await loadSetting('startersSeeded', false);
+    if (projectsCache.length === 0 && !alreadySeeded) {
       const starters = buildStarterArtworks();
-      // Save in reverse so the first starter ("ليلة القدر") gets the newest timestamp
       for (let i = starters.length - 1; i >= 0; i--) {
         await saveProject(starters[i]);
       }
+      await saveSetting('startersSeeded', true);
       projectsCache = await listProjects();
     }
     renderGrid();
     return projectsCache;
   }
 
-  return { refresh };
+  return { refresh, renderGrid };
 }

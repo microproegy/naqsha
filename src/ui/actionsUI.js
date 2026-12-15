@@ -1,7 +1,8 @@
 /**
- * Procreate Actions Popover (Add, Canvas, Share, Video, Prefs, Help — exact Images 12 & 13),
- * Adjustments Menu + Live Adjustment Bar, Drawing Guide Editor, Animation Assist Bar,
- * Reference Floating Window & Time-lapse Replay Modal.
+ * Procreate Actions Popover (Add, Canvas, Share, Video, Prefs, Help),
+ * Adjustments Menu + Live Bar, Drawing Guide Editor, Animation Assist,
+ * Reference Window & Time-lapse Replay.
+ * Full Arabic / English bilingual support via i18n.
  */
 
 import { ICONS } from './icons.js';
@@ -15,7 +16,7 @@ import {
   exportAllLayersPng,
 } from '../engine/exporter.js';
 
-export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToast, onOpenMashq }) {
+export function initActionsAndStudioModals({ store, engine, i18n, onToggleTheme, onToggleLang, onImageFilePicked, onToast, onOpenMashq }) {
   const actionsTabsEl = document.getElementById('actions-tabs');
   const actionsContentEl = document.getElementById('actions-tab-content');
   const adjListEl = document.getElementById('adjustments-list');
@@ -25,17 +26,15 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
 
   let activeActionsTab = 'canvas';
   let adjSourceSnapshot = null;
-  let activeAdjDef = null;
   let adjValues = {};
 
-  // ==================== ACTIONS TABS (Add, Canvas, Share, Video, Prefs, Help) ====================
   const TABS = [
-    { id: 'add', label: 'Add', icon: ICONS.add },
-    { id: 'canvas', label: 'Canvas', icon: ICONS.canvas },
-    { id: 'share', label: 'Share', icon: ICONS.share },
-    { id: 'video', label: 'Video', icon: ICONS.video },
-    { id: 'prefs', label: 'Prefs', icon: ICONS.prefs },
-    { id: 'help', label: 'Help', icon: ICONS.help },
+    { id: 'add', key: 'add', icon: ICONS.add },
+    { id: 'canvas', key: 'canvas', icon: ICONS.canvas },
+    { id: 'share', key: 'share', icon: ICONS.share },
+    { id: 'video', key: 'video', icon: ICONS.video },
+    { id: 'prefs', key: 'prefs', icon: ICONS.prefs },
+    { id: 'help', key: 'help', icon: ICONS.help },
   ];
 
   function renderActionsTabs() {
@@ -43,7 +42,7 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
     for (const t of TABS) {
       const btn = document.createElement('button');
       btn.className = `actions-tab-btn${t.id === activeActionsTab ? ' active' : ''}`;
-      btn.innerHTML = `${t.icon}<span>${t.label}</span>`;
+      btn.innerHTML = `${t.icon}<span>${i18n.t(t.key)}</span>`;
       btn.addEventListener('click', () => {
         activeActionsTab = t.id;
         renderActionsTabs();
@@ -57,128 +56,95 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
     actionsContentEl.innerHTML = '';
 
     if (activeActionsTab === 'add') {
-      addActionRow('Insert a photo — إدراج صورة محلية', '🖼', () => document.getElementById('file-import-image').click());
-      addActionRow('Add Arabic Text — إدراج نص عربي', 'أ', () => {
+      addActionRow(i18n.t('insertPhoto'), '🖼', () => {
+        document.getElementById('popover-actions').classList.add('hidden');
+        document.getElementById('file-import-image').click();
+      });
+      addActionRow(i18n.t('addText'), 'أ', () => {
         document.getElementById('popover-actions').classList.add('hidden');
         onOpenMashq();
       });
-      addActionRow('Copy Canvas — نسخ اللوحة كاملة', '📋', async () => {
+      addActionRow(i18n.t('copyCanvas'), '📋', async () => {
         try {
           const blob = await new Promise((res) => engine.displayCanvas.toBlob(res, 'image/png'));
           if (navigator.clipboard && window.ClipboardItem) {
             await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-            onToast('تم نسخ اللوحة للحافظة');
-          } else {
-            onToast('تم تجهيز نسخة اللوحة');
+            onToast(i18n.getLang() === 'en' ? 'Copied' : 'تم النسخ');
           }
         } catch {
-          onToast('استخدم Share -> PNG للتصدير المباشر');
+          // ignore
         }
       });
-      addActionRow('Clear Active Layer — مسح الطبقة النشطة', '🧹', () => {
+      addActionRow(i18n.t('clearLayer'), '🧹', () => {
         engine.clearLayer();
-        onToast('تم مسح الطبقة النشطة');
       });
     } else if (activeActionsTab === 'canvas') {
-      // Exact Image 13 Canvas tab!
-      addActionRow('Crop & Resize — قص وتغيير الحجم', '⬚', () => openCropModal());
-      addToggleRow('Animation Assist — مساعد التحريك', engine.animationAssist, (checked) => {
+      addActionRow(i18n.t('cropResize'), '⬚', () => openCropModal());
+      addToggleRow(i18n.t('animationAssist'), engine.animationAssist, (checked) => {
         engine.animationAssist = checked;
         document.getElementById('animation-bar').classList.toggle('hidden', !checked);
         engine.render();
         renderAnimationFrames();
       });
-      addToggleRow('Drawing Guide — دليل الرسم والخط', engine.guideConfig.enabled, (checked) => {
+      addToggleRow(i18n.t('drawingGuide'), engine.guideConfig.enabled, (checked) => {
         engine.guideConfig.enabled = checked;
         engine.renderGuides();
         document.getElementById('btn-dock-guide').classList.toggle('active', checked);
       });
-      addActionRow('Edit Drawing Guide — تعديل الدليل والأسطر', '✎', () => openGuideEditor());
-      addToggleRow('Reference — نافذة المرجع العائمة', !document.getElementById('reference-window').classList.contains('hidden'), (checked) => {
+      addActionRow(i18n.t('editGuide'), '✎', () => openGuideEditor());
+      addToggleRow(i18n.t('reference'), !document.getElementById('reference-window').classList.contains('hidden'), (checked) => {
         document.getElementById('reference-window').classList.toggle('hidden', !checked);
         updateReferenceCanvas();
       });
-      addActionRow('Flip horizontal — قلب أفقي', '⇄', () => engine.flipCanvas(true));
-      addActionRow('Flip vertical — قلب عمودي', '⇅', () => engine.flipCanvas(false));
-      addActionRow('Canvas information — معلومات اللوحة', 'ℹ', () => {
-        onToast(`${engine.projectName}: ${engine.width}×${engine.height}px • ${engine.dpi}DPI • ${engine.layers.length} طبقات • تخزين محلي 100%`);
+      addActionRow(i18n.t('flipH'), '⇄', () => engine.flipCanvas(true));
+      addActionRow(i18n.t('flipV'), '⇅', () => engine.flipCanvas(false));
+      addActionRow(i18n.t('canvasInfo'), 'ℹ', () => {
+        onToast(`${engine.width}×${engine.height}px • ${engine.dpi}DPI • ${engine.layers.length}L`);
       });
     } else if (activeActionsTab === 'share') {
-      // Exact Image 12 Share tab!
-      addSectionLabel('Share Image — تصدير اللوحة محلياً');
-      addActionRow('Procreate Studio (.procreate-studio.json)', '📦', () => {
-        exportProjectJson(engine.exportProjectData());
-        onToast('تم حفظ ملف المشروع بكل طبقاته محلياً');
-      });
-      addActionRow('PSD (Photoshop Document)', 'Ps', () => {
-        exportPsd(engine.displayCanvas, engine.projectName);
-        onToast('تم تصدير ملف PSD حقيقي محلياً');
-      });
-      addActionRow('PDF (Print Ready 300 DPI)', 'PDF', () => {
-        exportPdf(engine.displayCanvas, engine.projectName);
-        onToast('تم تصدير ملف PDF بنجاح');
-      });
-      addActionRow('JPEG', 'JPG', () => {
-        exportImage(engine.displayCanvas, 'jpeg', engine.projectName);
-        onToast('تم تصدير صورة JPEG');
-      });
-      addActionRow('PNG (جودة كاملة)', 'PNG', () => {
-        exportImage(engine.displayCanvas, 'png', engine.projectName);
-        onToast('تم تصدير صورة PNG');
-      });
-      addActionRow('WEBP', 'WEBP', () => {
-        exportImage(engine.displayCanvas, 'webp', engine.projectName);
-        onToast('تم تصدير صورة WEBP');
-      });
+      addSectionLabel(i18n.t('shareImage'));
+      addActionRow('Naqsha Project (.json)', '📦', () => exportProjectJson(engine.exportProjectData()));
+      addActionRow('PSD', 'Ps', () => exportPsd(engine.displayCanvas, engine.projectName));
+      addActionRow('PDF', 'PDF', () => exportPdf(engine.displayCanvas, engine.projectName));
+      addActionRow('JPEG', 'JPG', () => exportImage(engine.displayCanvas, 'jpeg', engine.projectName));
+      addActionRow('PNG', 'PNG', () => exportImage(engine.displayCanvas, 'png', engine.projectName));
+      addActionRow('WEBP', 'WEBP', () => exportImage(engine.displayCanvas, 'webp', engine.projectName));
 
-      addSectionLabel('Share Layers — تصدير الطبقات والحركة');
-      addActionRow('PNG Files (كل طبقة في ملف مستقل)', '🗂', () => {
-        exportAllLayersPng(engine);
-        onToast('جارٍ تنزيل جميع الطبقات كملفات PNG');
-      });
-      addActionRow('Animated GIF (من طبقات التحريك)', 'GIF', () => {
-        exportAnimatedGif(engine, animFps, engine.projectName);
-        onToast('تم تصدير صورة متحركة GIF89a محلياً');
-      });
+      addSectionLabel(i18n.t('shareLayers'));
+      addActionRow('PNG Files', '🗂', () => exportAllLayersPng(engine));
+      addActionRow('Animated GIF', 'GIF', () => exportAnimatedGif(engine, animFps, engine.projectName));
     } else if (activeActionsTab === 'video') {
-      addToggleRow('Time-lapse Recording — تسجيل الخطوات', engine.timelapseEnabled, (checked) => {
+      addToggleRow('Time-lapse', engine.timelapseEnabled, (checked) => {
         engine.timelapseEnabled = checked;
       });
-      addActionRow(`Time-lapse Replay (${engine.timelapseFrames.length} لقطة)`, '▶', () => openTimelapseModal());
-      addActionRow('Capture Frame Now — التقاط لقطة الآن', '📷', () => {
-        engine.captureTimelapseFrame();
-        renderActionsBody();
-        onToast('تم تسجيل لقطة في العرض السريع');
-      });
+      addActionRow(`Replay (${engine.timelapseFrames.length})`, '▶', () => openTimelapseModal());
     } else if (activeActionsTab === 'prefs') {
-      addToggleRow('Light Interface — الواجهة الفاتحة', store.get('theme') === 'light', () => {
-        onToggleTheme();
+      addActionRow(i18n.t('language'), i18n.getLang() === 'ar' ? 'English' : 'العربية', () => {
+        onToggleLang();
+        renderActionsTabs();
+        renderActionsBody();
       });
-      addToggleRow('Right-hand Interface — شريط جانبي يمين', store.get('rightHand') === true, (checked) => {
+      addToggleRow(i18n.t('lightInterface'), store.get('theme') === 'light', () => onToggleTheme());
+      addToggleRow(i18n.t('rightHand'), store.get('rightHand') === true, (checked) => {
         store.set({ rightHand: checked });
         const sb = document.getElementById('studio-sidebar');
         sb.classList.toggle('right-hand', checked);
         sb.classList.toggle('left-hand', !checked);
       });
-      addToggleRow('Brush Cursor — إظهار حلقة الفرشاة', store.get('showCursor') !== false, (checked) => {
+      addToggleRow(i18n.t('brushCursor'), store.get('showCursor') !== false, (checked) => {
         store.set({ showCursor: checked });
       });
-      addToggleRow('Calligraphy Quick Bar — شريط الخط السريع', !document.getElementById('calligraphy-dock').classList.contains('hidden'), (checked) => {
+      addToggleRow(i18n.t('quickBar'), !document.getElementById('calligraphy-dock').classList.contains('hidden'), (checked) => {
         document.getElementById('calligraphy-dock').classList.toggle('hidden', !checked);
       });
     } else if (activeActionsTab === 'help') {
-      const helpBox = document.createElement('div');
-      helpBox.style.cssText = 'padding:8px;font-size:12px;line-height:1.8;color:var(--text-secondary);direction:rtl;text-align:right;';
-      helpBox.innerHTML = `
-        <strong>اختصارات وإيماءات Procreate:</strong><br/>
-        • <b>اسحب دائرة اللون</b> أعلى اليمين وأفلتها داخل أي شكل لتنفيذ <b>ColorDrop</b>.<br/>
-        • <b>توقف نصف ثانية</b> بنهاية الخط لتفعيل <b>QuickShape</b> (خط مستقيم/دائرة/قوس).<br/>
-        • <b>B</b> فرشاة • <b>S</b> دمج • <b>E</b> ممحاة • <b>I</b> القطارة • <b>L</b> الطبقات.<br/>
-        • <b>[ و ]</b> تصغير وتكبير الفرشاة • <b>Ctrl+Z</b> تراجع • <b>Ctrl+Shift+Z</b> إعادة.<br/>
-        • <b>مسطرة Space + سحب</b> لتحريك اللوحة • <b>عجلة الفأرة</b> للتكبير • <b>R + سحب</b> لتدوير اللوحة.<br/>
-        • <b>أمان وخصوصية 100%:</b> يعمل التطبيق بالكامل محلياً بدون أي API أو إنترنت أو توكنز.
-      `;
-      actionsContentEl.appendChild(helpBox);
+      const box = document.createElement('div');
+      const isEn = i18n.getLang() === 'en';
+      box.style.cssText = `padding:8px;font-size:12px;line-height:1.85;color:var(--text-secondary);direction:${isEn ? 'ltr' : 'rtl'};text-align:${isEn ? 'left' : 'right'};`;
+      box.innerHTML = isEn
+        ? `<b>B</b> Brush • <b>S</b> Smudge • <b>E</b> Eraser • <b>I</b> Eyedropper • <b>L</b> Layers<br/><b>[ / ]</b> Size • <b>Ctrl+Z</b> Undo • <b>Ctrl+Shift+Z</b> Redo<br/><b>Space+Drag</b> Pan • <b>Wheel</b> Zoom • <b>R+Drag</b> Rotate`
+        : `<b>B</b> فرشاة • <b>S</b> دمج • <b>E</b> ممحاة • <b>I</b> قطارة • <b>L</b> طبقات<br/><b>[ / ]</b> الحجم • <b>Ctrl+Z</b> تراجع • <b>Ctrl+Shift+Z</b> إعادة<br/><b>Space+سحب</b> تحريك • <b>العجلة</b> تكبير • <b>R+سحب</b> تدوير`;
+      actionsContentEl.appendChild(box);
     }
   }
 
@@ -192,7 +158,7 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   function addActionRow(label, iconText, onClick) {
     const btn = document.createElement('button');
     btn.className = 'action-row-btn';
-    btn.innerHTML = `<span>${label}</span><span style="opacity:0.7;font-weight:700">${iconText}</span>`;
+    btn.innerHTML = `<span>${label}</span><span style="opacity:0.75;font-weight:700">${iconText}</span>`;
     btn.addEventListener('click', onClick);
     actionsContentEl.appendChild(btn);
   }
@@ -205,24 +171,14 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
     actionsContentEl.appendChild(row);
   }
 
-  // Insert local image handler
+  // Insert local photo -> open Smart Image Processor!
   document.getElementById('file-import-image').addEventListener('change', (e) => {
     const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        engine.insertImageOnNewLayer(img, file.name.slice(0, 18));
-        onToast('تم إدراج الصورة على طبقة جديدة');
-      };
-      img.src = reader.result;
-    };
-    reader.readAsDataURL(file);
+    if (file) onImageFilePicked?.(file);
     e.target.value = '';
   });
 
-  // ==================== ADJUSTMENTS MENU & LIVE BAR ====================
+  // ==================== ADJUSTMENTS ====================
   adjListEl.innerHTML = '';
   for (const def of ADJUSTMENT_DEFS) {
     const btn = document.createElement('button');
@@ -234,12 +190,8 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
 
   function startLiveAdjustment(def) {
     const layer = engine.getActiveLayer();
-    if (!layer || layer.locked) {
-      onToast('الطبقة مقفلة');
-      return;
-    }
+    if (!layer || layer.locked) return;
     document.getElementById('popover-adjustments').classList.add('hidden');
-    activeAdjDef = def;
     adjSourceSnapshot = document.createElement('canvas');
     adjSourceSnapshot.width = engine.width;
     adjSourceSnapshot.height = engine.height;
@@ -276,20 +228,17 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
       engine.render();
     }
     adjSourceSnapshot = null;
-    activeAdjDef = null;
     adjLiveBar.classList.add('hidden');
   });
 
   document.getElementById('btn-adj-apply').addEventListener('click', () => {
     adjSourceSnapshot = null;
-    activeAdjDef = null;
     adjLiveBar.classList.add('hidden');
-    engine.pushHistory('تعديل لوني/فلتر');
+    engine.pushHistory('Adjustment');
     engine.captureTimelapseFrame();
-    onToast('تم تطبيق التعديل');
   });
 
-  // ==================== DRAWING GUIDE EDITOR MODAL ====================
+  // ==================== DRAWING GUIDE EDITOR ====================
   const guideModal = document.getElementById('guide-editor-modal');
   const guideBody = document.getElementById('guide-editor-body');
 
@@ -298,47 +247,41 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
     const g = engine.guideConfig;
     guideBody.innerHTML = `
       <div class="form-row">
-        <label>نوع الدليل — Guide Type</label>
+        <label>Type</label>
         <select id="ge-type">
-          <option value="calligraphy" ${g.type === 'calligraphy' ? 'selected' : ''}>أسطر الخط العربي (Baseline + Ascender + Slant)</option>
-          <option value="grid" ${g.type === 'grid' ? 'selected' : ''}>شبكة مربعة 2D (للكوفي المربع والتطريز)</option>
-          <option value="isometric" ${g.type === 'isometric' ? 'selected' : ''}>شبكة أيزومتريك ثلاثية الأبعاد (Isometric)</option>
-          <option value="perspective" ${g.type === 'perspective' ? 'selected' : ''}>منظور هندسي (Perspective)</option>
-          <option value="symmetry" ${g.type === 'symmetry' ? 'selected' : ''}>تناظر وزخرفة إسلامية (Symmetry / Mandala)</option>
+          <option value="calligraphy" ${g.type === 'calligraphy' ? 'selected' : ''}>Calligraphy Lines — أسطر الخط العربي</option>
+          <option value="grid" ${g.type === 'grid' ? 'selected' : ''}>2D Grid — شبكة كوفي</option>
+          <option value="isometric" ${g.type === 'isometric' ? 'selected' : ''}>Isometric — أيزومتريك</option>
+          <option value="perspective" ${g.type === 'perspective' ? 'selected' : ''}>Perspective — منظور</option>
+          <option value="symmetry" ${g.type === 'symmetry' ? 'selected' : ''}>Symmetry — تناظر</option>
         </select>
       </div>
       <div class="form-row">
-        <label>نمط التناظر (عند اختيار Symmetry)</label>
+        <label>Symmetry</label>
         <select id="ge-sym">
-          <option value="vertical" ${g.symmetryMode === 'vertical' ? 'selected' : ''}>عمودي — Vertical Mirror</option>
-          <option value="horizontal" ${g.symmetryMode === 'horizontal' ? 'selected' : ''}>أفقي — Horizontal Mirror</option>
-          <option value="quadrant" ${g.symmetryMode === 'quadrant' ? 'selected' : ''}>رباعي — Quadrant</option>
-          <option value="radial8" ${g.symmetryMode === 'radial8' ? 'selected' : ''}>زخرفة ثمانية دائرية — Radial 8-Fold</option>
+          <option value="vertical" ${g.symmetryMode === 'vertical' ? 'selected' : ''}>Vertical</option>
+          <option value="horizontal" ${g.symmetryMode === 'horizontal' ? 'selected' : ''}>Horizontal</option>
+          <option value="quadrant" ${g.symmetryMode === 'quadrant' ? 'selected' : ''}>Quadrant</option>
+          <option value="radial8" ${g.symmetryMode === 'radial8' ? 'selected' : ''}>Radial 8</option>
         </select>
       </div>
       <div class="form-row two-col">
         <div>
-          <label>ارتفاع سطر الخط (<span id="ge-lh-v">${g.lineHeight}</span>px)</label>
+          <label>Line (<span id="ge-lh-v">${g.lineHeight}</span>px)</label>
           <input id="ge-lh" type="range" min="70" max="320" value="${g.lineHeight}" />
         </div>
         <div>
-          <label>حجم مربع الشبكة (<span id="ge-gs-v">${g.gridSize}</span>px)</label>
+          <label>Grid (<span id="ge-gs-v">${g.gridSize}</span>px)</label>
           <input id="ge-gs" type="range" min="16" max="120" value="${g.gridSize}" />
         </div>
       </div>
       <label class="toggle-row">
-        <span>إظهار خطوط زاوية الميل (Slant Guidelines)</span>
+        <span>Slant Guides</span>
         <input id="ge-slant" type="checkbox" class="pro-switch" ${g.showSlant ? 'checked' : ''} />
       </label>
       <div class="form-row two-col">
-        <div>
-          <label>لون الدليل</label>
-          <input id="ge-color" type="color" value="${g.color}" />
-        </div>
-        <div>
-          <label>شفافية الدليل (<span id="ge-op-v">${Math.round(g.opacity * 100)}</span>%)</label>
-          <input id="ge-op" type="range" min="10" max="90" value="${Math.round(g.opacity * 100)}" />
-        </div>
+        <div><label>Color</label><input id="ge-color" type="color" value="${g.color}" /></div>
+        <div><label>Opacity (<span id="ge-op-v">${Math.round(g.opacity * 100)}</span>%)</label><input id="ge-op" type="range" min="10" max="90" value="${Math.round(g.opacity * 100)}" /></div>
       </div>
     `;
 
@@ -361,12 +304,9 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   }
 
   document.getElementById('btn-guide-cancel').addEventListener('click', () => guideModal.classList.add('hidden'));
-  document.getElementById('btn-guide-done').addEventListener('click', () => {
-    guideModal.classList.add('hidden');
-    onToast('تم تحديث دليل الرسم والخط');
-  });
+  document.getElementById('btn-guide-done').addEventListener('click', () => guideModal.classList.add('hidden'));
 
-  // ==================== ANIMATION ASSIST BAR (Exact Image 13) ====================
+  // ==================== ANIMATION ASSIST ====================
   const animStrip = document.getElementById('anim-frames-strip');
   const animPlayBtn = document.getElementById('btn-anim-play');
   const animSettingsPop = document.getElementById('anim-settings-popover');
@@ -425,16 +365,13 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   });
 
   document.getElementById('btn-anim-add-frame').addEventListener('click', () => {
-    engine.addLayer(`إطار ${engine.layers.length + 1}`);
+    engine.addLayer(`Frame ${engine.layers.length + 1}`);
     engine.animationFrameIndex = engine.activeLayerIndex;
     engine.render();
     renderAnimationFrames();
   });
 
-  document.getElementById('btn-anim-settings').addEventListener('click', () => {
-    animSettingsPop.classList.toggle('hidden');
-  });
-
+  document.getElementById('btn-anim-settings').addEventListener('click', () => animSettingsPop.classList.toggle('hidden'));
   document.getElementById('anim-fps-slider').addEventListener('input', (e) => {
     animFps = Number(e.target.value);
     document.getElementById('anim-fps-val').textContent = animFps;
@@ -474,15 +411,11 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
     const file = e.target.files?.[0];
     if (!file) return;
     const reader = new FileReader();
-    reader.onload = () => {
-      refImg.src = reader.result;
-      refImg.classList.remove('hidden');
-    };
+    reader.onload = () => { refImg.src = reader.result; refImg.classList.remove('hidden'); };
     reader.readAsDataURL(file);
     e.target.value = '';
   });
 
-  // Draggable Reference Window
   let refDrag = null;
   refHeader.addEventListener('pointerdown', (e) => {
     if (e.target.tagName === 'BUTTON') return;
@@ -497,7 +430,7 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   });
   refHeader.addEventListener('pointerup', () => { refDrag = null; });
 
-  // ==================== CROP & RESIZE MODAL ====================
+  // ==================== CROP & RESIZE ====================
   const cropModal = document.getElementById('crop-modal');
   function openCropModal() {
     document.getElementById('popover-actions').classList.add('hidden');
@@ -507,15 +440,11 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   }
   document.getElementById('btn-crop-cancel').addEventListener('click', () => cropModal.classList.add('hidden'));
   document.getElementById('btn-crop-apply').addEventListener('click', () => {
-    const w = Number(document.getElementById('crop-w').value);
-    const h = Number(document.getElementById('crop-h').value);
-    const resample = document.getElementById('crop-resample').checked;
-    engine.resizeCanvas(w, h, resample);
+    engine.resizeCanvas(Number(document.getElementById('crop-w').value), Number(document.getElementById('crop-h').value), document.getElementById('crop-resample').checked);
     cropModal.classList.add('hidden');
-    onToast(`تم تغيير حجم اللوحة إلى ${engine.width}×${engine.height}px`);
   });
 
-  // ==================== TIME-LAPSE REPLAY MODAL ====================
+  // ==================== TIME-LAPSE REPLAY ====================
   const tlModal = document.getElementById('timelapse-modal');
   const tlCanvas = document.getElementById('tl-canvas');
   const tlScrubber = document.getElementById('tl-scrubber');
@@ -549,28 +478,16 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   }
 
   document.getElementById('btn-tl-play').addEventListener('click', () => {
-    if (tlTimer) {
-      clearInterval(tlTimer);
-      tlTimer = null;
-      return;
-    }
+    if (tlTimer) { clearInterval(tlTimer); tlTimer = null; return; }
     tlTimer = setInterval(() => {
       if (tlIndex >= engine.timelapseFrames.length - 1) tlIndex = -1;
       drawTlFrame(tlIndex + 1);
     }, 220);
   });
   tlScrubber.addEventListener('input', (e) => drawTlFrame(Number(e.target.value)));
-  document.getElementById('btn-tl-close').addEventListener('click', () => {
-    clearInterval(tlTimer);
-    tlTimer = null;
-    tlModal.classList.add('hidden');
-  });
-
+  document.getElementById('btn-tl-close').addEventListener('click', () => { clearInterval(tlTimer); tlTimer = null; tlModal.classList.add('hidden'); });
   document.getElementById('btn-tl-export').addEventListener('click', () => {
-    if (typeof MediaRecorder === 'undefined' || !tlCanvas.captureStream) {
-      onToast('تصدير GIF متاح من Share -> Animated GIF');
-      return;
-    }
+    if (typeof MediaRecorder === 'undefined' || !tlCanvas.captureStream) return;
     const stream = tlCanvas.captureStream(15);
     const recorder = new MediaRecorder(stream, { mimeType: 'video/webm' });
     const chunks = [];
@@ -581,17 +498,13 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
       a.href = URL.createObjectURL(blob);
       a.download = `${engine.projectName || 'timelapse'}.webm`;
       a.click();
-      onToast('تم تصدير فيديو Time-lapse WebM محلياً');
     };
     recorder.start();
     let idx = 0;
     const iv = setInterval(() => {
       drawTlFrame(idx);
       idx++;
-      if (idx >= engine.timelapseFrames.length) {
-        clearInterval(iv);
-        setTimeout(() => recorder.stop(), 250);
-      }
+      if (idx >= engine.timelapseFrames.length) { clearInterval(iv); setTimeout(() => recorder.stop(), 250); }
     }, 180);
   });
 
@@ -599,7 +512,7 @@ export function initActionsAndStudioModals({ store, engine, onToggleTheme, onToa
   renderActionsBody();
 
   return {
-    refreshActions() { renderActionsBody(); },
+    refreshActions() { renderActionsTabs(); renderActionsBody(); },
     updateReferenceCanvas,
     renderAnimationFrames,
   };

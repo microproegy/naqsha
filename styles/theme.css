@@ -37,8 +37,8 @@
   --radius-lg: 16px;
   --radius-pill: 999px;
 
-  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", "Tahoma", "Arial", sans-serif;
-  --font-arabic: "Traditional Arabic", "Sakkal Majalla", "Amiri", "Simplified Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-ui: "GE SS Two", "Noto Naskh Arabic", "Amiri", "Sakkal Majalla", "Traditional Arabic", "Segoe UI", Tahoma, sans-serif;
+  --font-arabic: "GE SS Two", "Noto Naskh Arabic", "Amiri", "Traditional Arabic", "Sakkal Majalla", serif;
 }
 
 [data-theme="light"] {

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="ltr" data-theme="dark">
+<html lang="ar" dir="ltr" data-theme="dark" data-lang="ar">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="نقشة" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>نقشة — نقش راقي | استوديو الخط العربي والرسم الرقمي</title>
+  <title>نقشة — Naqsha</title>
   <link rel="icon" type="image/png" sizes="64x64" href="./assets/icons/favicon-64.png" />
   <link rel="icon" type="image/png" sizes="32x32" href="./assets/icons/favicon-32.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/icons/naqsha-180.png" />
@@ -17,83 +17,58 @@
   <link rel="stylesheet" href="./styles/studio.css" />
 </head>
 <body>
-  <!-- PROFESSIONAL ANIMATED SPLASH SCREEN (Runs on EVERY Launch) -->
-  <div id="naqsha-splash" class="naqsha-splash">
-    <div class="splash-ornament-frame">
-      <div class="splash-brand-row">
-        <img src="./assets/logo-naqsha.png" alt="نقشة" class="splash-curved-logo" />
-        <div class="splash-brand-text">
-          <span class="splash-app-name">نقشة</span>
-          <span class="splash-app-sub">نقش راقي • استوديو الخط العربي والتابلت</span>
-        </div>
-      </div>
-
-      <div class="splash-canvas-box">
-        <canvas id="splash-calligraphy-canvas" width="900" height="420"></canvas>
-      </div>
-
-      <div class="splash-footer">
-        <div class="splash-progress-track">
-          <div id="splash-progress-fill" class="splash-progress-fill"></div>
-        </div>
-        <div class="splash-controls-row">
-          <button id="splash-audio-btn" class="splash-audio-btn">🔊 اضغط لسماع عزف القانون بصوت عالي</button>
-          <button id="splash-skip-btn" class="splash-skip-btn">دخول مباشر ◂</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <div id="app" class="app-root">
     <!-- GALLERY SCREEN -->
     <section id="gallery-screen" class="gallery-screen hidden">
       <header class="gallery-header">
         <div class="gallery-brand">
-          <img src="./assets/logo-naqsha.png" alt="نقشة" class="brand-curved-logo" />
-          <span class="procreate-wordmark">نقشة</span>
-          <span class="brand-badge">نقش راقي • Procreate Studio</span>
+          <img src="./assets/logo-naqsha.png" alt="Naqsha" class="brand-curved-logo" />
+          <span class="procreate-wordmark" data-i18n="appName">نقشة</span>
         </div>
         <div class="gallery-actions">
-          <button id="btn-replay-splash" class="gal-btn" title="إعادة عرض مقدمة خط الثلث والقانون">المقدمة ♫</button>
-          <button id="btn-gallery-theme" class="gal-btn" title="تبديل المظهر الداكن/الفاتح">المظهر</button>
-          <button id="btn-gallery-select" class="gal-btn">تحديد</button>
-          <button id="btn-gallery-import" class="gal-btn">استيراد</button>
-          <button id="btn-gallery-photo" class="gal-btn">صورة</button>
-          <button id="btn-gallery-new" class="gal-btn gal-btn-plus" title="لوحة جديدة">+</button>
+          <button id="btn-gallery-lang" class="gal-btn lang-toggle-btn">EN</button>
+          <button id="btn-gallery-theme" class="gal-btn" data-i18n="theme">المظهر</button>
+          <button id="btn-gallery-select" class="gal-btn" data-i18n="select">تحديد</button>
+          <button id="btn-gallery-import" class="gal-btn" data-i18n="import">استيراد</button>
+          <button id="btn-gallery-photo" class="gal-btn" data-i18n="photo">صورة</button>
+          <button id="btn-gallery-new" class="gal-btn gal-btn-plus" title="New Canvas">+</button>
         </div>
       </header>
 
       <div id="gallery-select-bar" class="gallery-select-bar hidden">
-        <span id="gallery-select-count">0 محدد</span>
+        <div class="gallery-select-left">
+          <button id="btn-gal-select-all" class="gal-btn primary" data-i18n="selectAll">تحديد الكل</button>
+          <span id="gallery-select-count">0 محدد</span>
+        </div>
         <div class="gallery-select-actions">
-          <button id="btn-gal-dup" class="gal-btn">تكرار</button>
-          <button id="btn-gal-export" class="gal-btn">تصدير</button>
-          <button id="btn-gal-delete" class="gal-btn danger">حذف</button>
-          <button id="btn-gal-done" class="gal-btn primary">تم</button>
+          <button id="btn-gal-dup" class="gal-btn" data-i18n="duplicate">تكرار</button>
+          <button id="btn-gal-export" class="gal-btn" data-i18n="export">تصدير</button>
+          <button id="btn-gal-delete" class="gal-btn danger" data-i18n="deleteAll">حذف المحدد</button>
+          <button id="btn-gal-done" class="gal-btn primary" data-i18n="done">تم</button>
         </div>
       </div>
 
-      <main id="gallery-grid" class="gallery-grid" aria-label="معرض اللوحات"></main>
+      <main id="gallery-grid" class="gallery-grid" aria-label="Gallery"></main>
 
       <!-- New Canvas Popover -->
       <div id="new-canvas-popover" class="pro-popover new-canvas-popover hidden">
         <div class="popover-header">
-          <span class="popover-title">لوحة جديدة — New Canvas</span>
-          <button id="btn-custom-canvas-toggle" class="icon-pill-btn" title="أبعاد مخصصة">+</button>
+          <span class="popover-title" data-i18n="newCanvas">لوحة جديدة</span>
+          <button id="btn-custom-canvas-toggle" class="icon-pill-btn">+</button>
         </div>
         <div id="canvas-presets-list" class="canvas-presets-list"></div>
         <div id="custom-canvas-form" class="custom-canvas-form hidden">
           <div class="form-row">
-            <label>الاسم</label>
-            <input id="cc-name" type="text" value="لوحة نقشة" />
+            <label data-i18n="name">الاسم</label>
+            <input id="cc-name" type="text" value="نقشة" />
           </div>
           <div class="form-row two-col">
             <div>
-              <label>العرض (px)</label>
+              <label data-i18n="width">العرض (px)</label>
               <input id="cc-width" type="number" min="256" max="4096" value="2048" />
             </div>
             <div>
-              <label>الارتفاع (px)</label>
+              <label data-i18n="height">الارتفاع (px)</label>
               <input id="cc-height" type="number" min="256" max="4096" value="1536" />
             </div>
           </div>
@@ -103,52 +78,53 @@
               <input id="cc-dpi" type="number" min="72" max="600" value="300" />
             </div>
             <div>
-              <label>خلفية اللوحة</label>
+              <label data-i18n="bgColor">خلفية اللوحة</label>
               <input id="cc-bg" type="color" value="#ffffff" />
             </div>
           </div>
-          <button id="btn-create-custom-canvas" class="pro-primary-btn">إنشاء اللوحة</button>
+          <button id="btn-create-custom-canvas" class="pro-primary-btn" data-i18n="createCanvas">إنشاء اللوحة</button>
         </div>
       </div>
     </section>
 
     <!-- STUDIO WORKSPACE SCREEN -->
     <section id="studio-screen" class="studio-screen">
-      <!-- TOP BAR (Exact Procreate Tablet-Optimized Strip) -->
+      <!-- TOP BAR -->
       <header id="studio-topbar" class="studio-topbar">
         <div class="topbar-left">
-          <button id="btn-open-gallery" class="topbar-gallery-btn" title="المعرض — نقشة">
-            <img src="./assets/icons/favicon-64.png" alt="نقشة" class="topbar-mini-logo" />
-            <span>Gallery</span>
+          <button id="btn-open-gallery" class="topbar-gallery-btn">
+            <img src="./assets/icons/favicon-64.png" alt="Naqsha" class="topbar-mini-logo" />
+            <span data-i18n="gallery">المعرض</span>
           </button>
-          <button id="btn-tool-actions" class="topbar-icon-btn" data-popover="actions" title="الإجراءات — Actions"></button>
-          <button id="btn-tool-adjustments" class="topbar-icon-btn" data-popover="adjustments" title="التعديلات — Adjustments"></button>
-          <button id="btn-tool-selection" class="topbar-icon-btn" data-tool="selection" title="التحديد — Selection"></button>
-          <button id="btn-tool-transform" class="topbar-icon-btn" data-tool="transform" title="التحويل — Transform"></button>
+          <button id="btn-tool-actions" class="topbar-icon-btn" data-popover="actions"></button>
+          <button id="btn-tool-adjustments" class="topbar-icon-btn" data-popover="adjustments"></button>
+          <button id="btn-tool-selection" class="topbar-icon-btn" data-tool="selection"></button>
+          <button id="btn-tool-transform" class="topbar-icon-btn" data-tool="transform"></button>
         </div>
 
         <div class="topbar-center">
-          <button id="btn-calligraphy-pill" class="calligraphy-status-pill" title="شريط أدوات الخط العربي السريع">
+          <button id="btn-calligraphy-pill" class="calligraphy-status-pill">
             <span class="pill-dot"></span>
             <span id="active-brush-label">ثلث</span>
             <span class="pill-sep">•</span>
             <span id="active-angle-label">70°</span>
           </button>
-          <button id="btn-smooth-panel" class="tablet-chip-btn active" title="تحكم كامل في التنعيم التلقائي والتأخير الذكي >5 ثوانٍ">
+          <button id="btn-smooth-panel" class="tablet-chip-btn active">
             <span id="smooth-status-label">تنعيم &gt;5ث</span>
           </button>
-          <button id="btn-palm-reject" class="tablet-chip-btn" title="وضع قلم التابلت S-Pen فقط (رفض لمسة راحة اليد)">
+          <button id="btn-palm-reject" class="tablet-chip-btn">
             <span>S-Pen</span>
           </button>
-          <button id="btn-zoom-reset" class="zoom-pill" title="إعادة ضبط التكبير والدوران">100%</button>
+          <button id="btn-studio-lang" class="tablet-chip-btn lang-toggle-btn">EN</button>
+          <button id="btn-zoom-reset" class="zoom-pill">100%</button>
         </div>
 
         <div class="topbar-right">
-          <button id="btn-tool-brush" class="topbar-icon-btn active" data-tool="brush" title="الفرشاة — Paint (B)"></button>
-          <button id="btn-tool-smudge" class="topbar-icon-btn" data-tool="smudge" title="الدمج — Smudge (S)"></button>
-          <button id="btn-tool-eraser" class="topbar-icon-btn" data-tool="eraser" title="الممحاة — Eraser (E)"></button>
-          <button id="btn-tool-layers" class="topbar-icon-btn" data-popover="layers" title="الطبقات — Layers (L)"></button>
-          <button id="btn-tool-color" class="topbar-color-btn" data-popover="color" title="الألوان — اسحب للملء السريع (ColorDrop)" draggable="false">
+          <button id="btn-tool-brush" class="topbar-icon-btn active" data-tool="brush"></button>
+          <button id="btn-tool-smudge" class="topbar-icon-btn" data-tool="smudge"></button>
+          <button id="btn-tool-eraser" class="topbar-icon-btn" data-tool="eraser"></button>
+          <button id="btn-tool-layers" class="topbar-icon-btn" data-popover="layers"></button>
+          <button id="btn-tool-color" class="topbar-color-btn" data-popover="color" draggable="false">
             <span id="topbar-color-swatch" class="color-dot-inner"></span>
           </button>
         </div>
@@ -163,20 +139,20 @@
           <canvas id="canvas-overlay" class="stage-layer pointer-none"></canvas>
         </div>
 
-        <!-- Rotating Qalam Chisel Nib & S-Pen Protractor Cursor -->
+        <!-- Rotating Qalam Chisel Nib Cursor -->
         <div id="brush-cursor-ring" class="brush-cursor-ring hidden">
           <div id="qalam-blade-line" class="qalam-blade-line"></div>
           <div id="spen-rot-badge" class="spen-rot-badge hidden">70° • 36px</div>
         </div>
 
-        <!-- Live Stroke Duration Badge (for >5s Delayed Auto-Smoothing) -->
-        <div id="stroke-timer-pill" class="stroke-timer-pill hidden">⏱ 0.0ث / 5ث</div>
+        <!-- Live Stroke Timer -->
+        <div id="stroke-timer-pill" class="stroke-timer-pill hidden">0.0s</div>
 
-        <!-- Slider Live Readout Toast -->
+        <!-- Minimal HUD Toast -->
         <div id="hud-toast" class="hud-toast hidden"></div>
         <!-- ColorDrop Drag Ghost -->
         <div id="colordrop-ghost" class="colordrop-ghost hidden"></div>
-        <!-- Procreate Dual-Ring Eyedropper Loupe -->
+        <!-- Dual-Ring Eyedropper Loupe -->
         <div id="eyedropper-loupe" class="eyedropper-loupe hidden">
           <div class="loupe-ring-top"></div>
           <div class="loupe-ring-bottom"></div>
@@ -184,9 +160,9 @@
           <span class="loupe-hex">#000000</span>
         </div>
 
-        <!-- Floating S-Pen Qalam Quick Radial Dial (Opened on quick click of S-Pen barrel button) -->
+        <!-- Floating S-Pen Qalam Quick Radial Dial -->
         <div id="spen-quick-dial" class="spen-quick-dial hidden">
-          <div class="spen-dial-title">تحكم سن القصب — S-Pen</div>
+          <div class="spen-dial-title" data-i18n="spenDialTitle">سن القصب</div>
           <div class="spen-dial-preview">
             <div id="spen-dial-blade" class="spen-dial-blade"></div>
             <span id="spen-dial-readout">70° • 36px</span>
@@ -201,29 +177,29 @@
             <button data-ang="90">90°</button>
           </div>
           <div class="spen-dial-sliders">
-            <label>الزاوية <input id="spen-dial-angle" type="range" min="0" max="180" value="70" /></label>
-            <label>السمك <input id="spen-dial-size" type="range" min="4" max="160" value="36" /></label>
+            <label><span data-i18n="angle">الزاوية</span> <input id="spen-dial-angle" type="range" min="0" max="180" value="70" /></label>
+            <label><span data-i18n="thickness">السمك</span> <input id="spen-dial-size" type="range" min="4" max="160" value="36" /></label>
           </div>
-          <button id="btn-close-spen-dial" class="pro-primary-btn" style="width:100%">تم</button>
+          <button id="btn-close-spen-dial" class="pro-primary-btn" style="width:100%" data-i18n="done">تم</button>
         </div>
       </main>
 
-      <!-- FLOATING SIDEBAR (Size, Modify/Eyedropper, Opacity, Undo, Redo) -->
+      <!-- FLOATING SIDEBAR -->
       <aside id="studio-sidebar" class="studio-sidebar left-hand">
-        <div class="slider-group" title="حجم الفرشاة — Brush Size ([ / ])">
-          <div class="pro-vslider" id="size-slider-track" role="slider" aria-label="حجم الفرشاة" aria-valuemin="1" aria-valuemax="100" aria-valuenow="24">
+        <div class="slider-group">
+          <div class="pro-vslider" id="size-slider-track" role="slider" aria-valuemin="1" aria-valuemax="100" aria-valuenow="24">
             <div class="pro-vslider-fill" id="size-slider-fill"></div>
             <div class="pro-vslider-thumb" id="size-slider-thumb"></div>
           </div>
           <span class="slider-mini-val" id="size-mini-val">24%</span>
         </div>
 
-        <button id="btn-eyedropper" class="sidebar-square-btn" title="القطارة الذكية — Eyedropper (I)">
+        <button id="btn-eyedropper" class="sidebar-square-btn">
           <span class="square-outline"></span>
         </button>
 
-        <div class="slider-group" title="شفافية الفرشاة — Opacity">
-          <div class="pro-vslider" id="opacity-slider-track" role="slider" aria-label="الشفافية" aria-valuemin="1" aria-valuemax="100" aria-valuenow="100">
+        <div class="slider-group">
+          <div class="pro-vslider" id="opacity-slider-track" role="slider" aria-valuemin="1" aria-valuemax="100" aria-valuenow="100">
             <div class="pro-vslider-fill" id="opacity-slider-fill"></div>
             <div class="pro-vslider-thumb" id="opacity-slider-thumb"></div>
           </div>
@@ -231,127 +207,122 @@
         </div>
 
         <div class="sidebar-history-btns">
-          <button id="btn-undo" class="sidebar-hist-btn" title="تراجع — Undo (Ctrl+Z)"></button>
-          <button id="btn-redo" class="sidebar-hist-btn" title="إعادة — Redo (Ctrl+Shift+Z)"></button>
+          <button id="btn-undo" class="sidebar-hist-btn"></button>
+          <button id="btn-redo" class="sidebar-hist-btn"></button>
         </div>
       </aside>
 
-      <!-- AUTO-SMOOTHING FULL CONTROL POPOVER -->
+      <!-- AUTO-SMOOTHING CONTROL POPOVER (Clean, concise controls only) -->
       <div id="popover-smoothing" class="pro-popover popover-smoothing hidden">
         <div class="popover-header">
-          <span class="popover-title">التحكم الكامل بالتنعيم التلقائي</span>
+          <span class="popover-title" data-i18n="smoothTitle">إعدادات التنعيم</span>
           <button id="btn-close-smoothing" class="icon-pill-btn">✕</button>
         </div>
         <div class="form-padded">
           <label class="toggle-row">
-            <span>التنعيم التلقائي (تشغيل / إغلاق كامل)</span>
+            <span data-i18n="smoothMaster">التنعيم التلقائي</span>
             <input id="sm-master-toggle" type="checkbox" class="pro-switch" checked />
           </label>
           <label class="toggle-row">
-            <span>التأخير الذكي (ينفذ التنعيم إذا طالت الكتابة &gt; 5 ثوانٍ)</span>
+            <span data-i18n="smoothDelayedLbl">تنعيم متأخر</span>
             <input id="sm-delayed-toggle" type="checkbox" class="pro-switch" checked />
           </label>
           <div class="form-row">
-            <label>مدة الانتظار قبل التنعيم التلقائي: <strong id="sm-delay-val">5</strong> ثوانٍ</label>
+            <label><span data-i18n="smoothDelaySec">مدة التأخير (ثوانٍ)</span>: <strong id="sm-delay-val">5</strong></label>
             <input id="sm-delay-slider" type="range" min="1" max="10" step="1" value="5" />
           </div>
           <div class="form-row">
-            <label>قوة التنعيم التلقائي: <strong id="sm-strength-val">70</strong>%</label>
+            <label><span data-i18n="smoothStrength">قوة التنعيم</span>: <strong id="sm-strength-val">70</strong>%</label>
             <input id="sm-strength-slider" type="range" min="10" max="100" value="70" />
           </div>
           <label class="toggle-row">
-            <span>تنعيم فوري أثناء حركة القلم (Live StreamLine)</span>
+            <span data-i18n="smoothLiveLbl">تنعيم فوري</span>
             <input id="sm-live-toggle" type="checkbox" class="pro-switch" />
           </label>
-          <div class="smoothing-hint">
-            عند إغلاق <b>التنعيم التلقائي</b> يصبح القلم خاماً 100% بدون أي تدخل أوتوماتيكي. وعند تفعيل <b>التأخير الذكي</b>، تبقى الخطوط القصيرة حادة، وإذا استمرت الكتابة أكثر من 5 ثوانٍ يتم تنعيم الخط تلقائياً بعد لحظة قصيرة.
-          </div>
         </div>
       </div>
 
-      <!-- ARABIC CALLIGRAPHY QUICK DOCK (Tablet-First Ergonomic Floating Pill) -->
+      <!-- ARABIC CALLIGRAPHY QUICK DOCK -->
       <div id="calligraphy-dock" class="calligraphy-dock">
         <div class="dock-section">
-          <span class="dock-label">القصب</span>
-          <input id="dock-angle-slider" type="range" min="0" max="180" value="70" title="زاوية سن القصب (أو اضغط زر قلم سامسونج S6)" />
+          <span class="dock-label" data-i18n="qalam">القصب</span>
+          <input id="dock-angle-slider" type="range" min="0" max="180" value="70" />
           <span id="dock-angle-val" class="dock-val">70°</span>
         </div>
         <div class="dock-divider"></div>
-        <button id="btn-spen-spin-mode" class="dock-icon-chip" title="تدوير القصب والتحكم بسمك الخط (يدعم زر قلم Samsung Tab S6 الجانبي)">⟳ S-Pen</button>
+        <button id="btn-spen-spin-mode" class="dock-icon-chip">⟳ S-Pen</button>
         <div class="dock-divider"></div>
         <div class="dock-section dock-presets">
-          <button class="dock-chip" data-script="thuluth">ثلث</button>
-          <button class="dock-chip" data-script="naskh">نسخ</button>
-          <button class="dock-chip" data-script="ruqah">رقعة</button>
-          <button class="dock-chip" data-script="diwani">ديواني</button>
-          <button class="dock-chip" data-script="farsi">فارسي</button>
-          <button class="dock-chip" data-script="sunbuli">سنبلي</button>
-          <button class="dock-chip" data-script="kufic">كوفي</button>
-          <button class="dock-chip" data-script="freehand">حر 3D</button>
+          <button class="dock-chip" data-script="thuluth" data-i18n="s_thuluth">ثلث</button>
+          <button class="dock-chip" data-script="naskh" data-i18n="s_naskh">نسخ</button>
+          <button class="dock-chip" data-script="ruqah" data-i18n="s_ruqah">رقعة</button>
+          <button class="dock-chip" data-script="diwani" data-i18n="s_diwani">ديواني</button>
+          <button class="dock-chip" data-script="farsi" data-i18n="s_farsi">فارسي</button>
+          <button class="dock-chip" data-script="sunbuli" data-i18n="s_sunbuli">سنبلي</button>
+          <button class="dock-chip" data-script="kufic" data-i18n="s_kufic">كوفي</button>
+          <button class="dock-chip" data-script="freehand" data-i18n="s_freehand">حر 3D</button>
         </div>
         <div class="dock-divider"></div>
         <div class="dock-section dock-quick-actions">
-          <button id="btn-dock-guide" class="dock-icon-chip" title="تفعيل/إخفاء أسطر الخط والشبكة">أسطر</button>
-          <button id="btn-dock-tashkeel" class="dock-icon-chip" title="أختام التشكيل والنقاط السريعة">تشكيل</button>
-          <button id="btn-dock-mashq" class="dock-icon-chip" title="كراسة المشق والتدريب على الكلمات العربية">مشق</button>
+          <button id="btn-dock-guide" class="dock-icon-chip" data-i18n="guides">أسطر</button>
+          <button id="btn-dock-tashkeel" class="dock-icon-chip" data-i18n="tashkeel">تشكيل</button>
+          <button id="btn-dock-mashq" class="dock-icon-chip" data-i18n="mashq">مشق</button>
         </div>
       </div>
 
-      <!-- QUICK TASHKEEL & STAMPS FLOATING STRIP -->
+      <!-- QUICK TASHKEEL STRIP -->
       <div id="tashkeel-strip" class="tashkeel-strip hidden"></div>
 
-      <!-- MASHQ / ARABIC CALLIGRAPHY TRACER MODAL -->
+      <!-- MASHQ / TEXT PANEL -->
       <div id="mashq-panel" class="pro-popover mashq-panel hidden">
         <div class="popover-header">
-          <span class="popover-title">كراسة المشق وكتابة النص العربي</span>
+          <span class="popover-title" data-i18n="mashqTitle">المشق والنص العربي</span>
           <button id="btn-close-mashq" class="icon-pill-btn">✕</button>
         </div>
         <div class="mashq-body">
-          <label>اكتب النص العربي للتدريب أو الإدراج على اللوحة</label>
-          <input id="mashq-text-input" type="text" dir="rtl" value="اقرأ باسم ربك الذي خلق" placeholder="اكتب جملة أو كلمة عربية..." />
+          <input id="mashq-text-input" type="text" dir="rtl" value="ولسوف يعطيك ربك فترضى" data-i18n-placeholder="mashqPlaceholder" />
           <div class="mashq-presets">
-            <button class="mashq-sample" data-text="اقرأ باسم ربك الذي خلق">اقرأ باسم ربك</button>
+            <button class="mashq-sample" data-text="ولسوف يعطيك ربك فترضى">ولسوف يعطيك</button>
             <button class="mashq-sample" data-text="بسم الله الرحمن الرحيم">البسملة</button>
             <button class="mashq-sample" data-text="ليلة القدر">ليلة القدر</button>
-            <button class="mashq-sample" data-text="نقشة — نقش راقي">نقشة</button>
-            <button class="mashq-sample" data-text="سبحان الله وبحمده">سبحان الله</button>
-            <button class="mashq-sample" data-text="الخط العربي">الخط العربي</button>
+            <button class="mashq-sample" data-text="نقشة">نقشة</button>
+            <button class="mashq-sample" data-text="سبحان الله">سبحان الله</button>
           </div>
           <div class="form-row two-col">
             <div>
-              <label>نمط الخط</label>
+              <label data-i18n="mashqStyle">الخط</label>
               <select id="mashq-font-style">
-                <option value="thuluth">ثلث كلاسيكي (Traditional Arabic / Amiri)</option>
-                <option value="naskh">نسخ أصيل (Sakkal Majalla / Times)</option>
-                <option value="ruqah">رقعة (Simplified Arabic)</option>
-                <option value="diwani">ديواني مزخرف (Andalus)</option>
-                <option value="kufic">كوفي هندسي (Tahoma Bold)</option>
-                <option value="modern">خط حر عصري (Segoe UI / Arial)</option>
+                <option value="thuluth">Thuluth — ثلث</option>
+                <option value="naskh">Naskh — نسخ</option>
+                <option value="ruqah">Ruqah — رقعة</option>
+                <option value="diwani">Diwani — ديواني</option>
+                <option value="kufic">Kufic — كوفي</option>
+                <option value="modern">Modern — حديث</option>
               </select>
             </div>
             <div>
-              <label>الحجم (<span id="mashq-size-val">140</span>px)</label>
+              <label><span data-i18n="mashqSize">الحجم</span> (<span id="mashq-size-val">140</span>px)</label>
               <input id="mashq-size-slider" type="range" min="48" max="360" value="140" />
             </div>
           </div>
           <div class="form-row">
-            <label>شفافية دليل المشق (<span id="mashq-opacity-val">28</span>%)</label>
+            <label><span data-i18n="mashqOpacity">الشفافية</span> (<span id="mashq-opacity-val">28</span>%)</label>
             <input id="mashq-opacity-slider" type="range" min="0" max="90" value="28" />
           </div>
           <div class="mashq-actions-row">
-            <button id="btn-mashq-toggle-guide" class="pro-secondary-btn">تفعيل كدليل شفاف للرسم فوقه</button>
-            <button id="btn-mashq-stamp-layer" class="pro-primary-btn">إدراج كنص على الطبقة</button>
+            <button id="btn-mashq-toggle-guide" class="pro-secondary-btn" data-i18n="mashqGuideBtn">دليل شفاف</button>
+            <button id="btn-mashq-stamp-layer" class="pro-primary-btn" data-i18n="mashqStampBtn">إدراج نص</button>
           </div>
         </div>
       </div>
 
-      <!-- FLOATING REFERENCE WINDOW (Procreate Reference) -->
+      <!-- FLOATING REFERENCE WINDOW -->
       <div id="reference-window" class="reference-window hidden">
         <div id="reference-header" class="reference-header">
-          <span>Reference — مرجع</span>
+          <span data-i18n="reference">نافذة المرجع</span>
           <div class="reference-tabs">
-            <button class="ref-tab active" data-ref="canvas">Canvas</button>
-            <button class="ref-tab" data-ref="image">Image</button>
+            <button class="ref-tab active" data-ref="canvas" data-i18n="canvas">اللوحة</button>
+            <button class="ref-tab" data-ref="image" data-i18n="photo">صورة</button>
           </div>
           <button id="btn-close-ref" class="ref-close">✕</button>
         </div>
@@ -359,77 +330,76 @@
           <canvas id="reference-canvas" width="240" height="180"></canvas>
           <div id="reference-image-box" class="reference-image-box hidden">
             <img id="reference-img" alt="Reference" class="hidden" />
-            <button id="btn-load-ref-image" class="pro-secondary-btn">اختيار صورة مرجعية من الجهاز</button>
+            <button id="btn-load-ref-image" class="pro-secondary-btn" data-i18n="import">استيراد</button>
           </div>
         </div>
       </div>
 
       <!-- SELECTION CONTEXT BAR -->
       <div id="selection-bar" class="context-bottom-bar hidden">
-        <button class="ctx-btn active" data-sel="freehand">حر</button>
-        <button class="ctx-btn" data-sel="rect">مستطيل</button>
-        <button class="ctx-btn" data-sel="ellipse">بيضاوي</button>
-        <button class="ctx-btn" data-sel="auto">تلقائي</button>
+        <button class="ctx-btn active" data-sel="freehand" data-i18n="freehand">حر</button>
+        <button class="ctx-btn" data-sel="rect" data-i18n="rect">مستطيل</button>
+        <button class="ctx-btn" data-sel="ellipse" data-i18n="ellipse">بيضاوي</button>
+        <button class="ctx-btn" data-sel="auto" data-i18n="auto">تلقائي</button>
         <div class="dock-divider"></div>
-        <button class="ctx-btn" id="btn-sel-invert">عكس</button>
-        <button class="ctx-btn" id="btn-sel-fill">ملء</button>
-        <button class="ctx-btn" id="btn-sel-clear">مسح المحتوى</button>
-        <button class="ctx-btn primary" id="btn-sel-deselect">إلغاء التحديد</button>
+        <button class="ctx-btn" id="btn-sel-invert" data-i18n="invert">عكس</button>
+        <button class="ctx-btn" id="btn-sel-fill" data-i18n="fill">ملء</button>
+        <button class="ctx-btn" id="btn-sel-clear" data-i18n="clearContent">مسح</button>
+        <button class="ctx-btn primary" id="btn-sel-deselect" data-i18n="deselect">إلغاء التحديد</button>
       </div>
 
       <!-- TRANSFORM CONTEXT BAR -->
       <div id="transform-bar" class="context-bottom-bar hidden">
-        <button class="ctx-btn active" data-tr="uniform">متناسق</button>
-        <button class="ctx-btn" data-tr="freeform">حر</button>
+        <button class="ctx-btn active" data-tr="uniform" data-i18n="uniform">متناسق</button>
+        <button class="ctx-btn" data-tr="freeform" data-i18n="freehand">حر</button>
         <div class="dock-divider"></div>
-        <button class="ctx-btn" id="btn-tr-flip-h">قلب أفقي</button>
-        <button class="ctx-btn" id="btn-tr-flip-v">قلب عمودي</button>
-        <button class="ctx-btn" id="btn-tr-rot45">تدوير 45°</button>
-        <button class="ctx-btn" id="btn-tr-fit">ملء اللوحة</button>
-        <button class="ctx-btn" id="btn-tr-reset">إعادة</button>
-        <button class="ctx-btn primary" id="btn-tr-apply">تطبيق</button>
+        <button class="ctx-btn" id="btn-tr-flip-h" data-i18n="flipH">قلب أفقي</button>
+        <button class="ctx-btn" id="btn-tr-flip-v" data-i18n="flipV">قلب عمودي</button>
+        <button class="ctx-btn" id="btn-tr-rot45" data-i18n="rot45">تدوير 45°</button>
+        <button class="ctx-btn" id="btn-tr-fit" data-i18n="fit">ملاءمة</button>
+        <button class="ctx-btn" id="btn-tr-reset" data-i18n="reset">إعادة</button>
+        <button class="ctx-btn primary" id="btn-tr-apply" data-i18n="apply">تطبيق</button>
       </div>
 
-      <!-- ANIMATION ASSIST TIMELINE BAR -->
+      <!-- ANIMATION ASSIST BAR -->
       <div id="animation-bar" class="animation-bar hidden">
         <button id="btn-anim-play" class="anim-ctrl-btn">Play</button>
         <div id="anim-frames-strip" class="anim-frames-strip"></div>
         <button id="btn-anim-settings" class="anim-ctrl-btn">Settings</button>
-        <button id="btn-anim-add-frame" class="anim-ctrl-btn primary">Add Frame</button>
+        <button id="btn-anim-add-frame" class="anim-ctrl-btn primary">+ Frame</button>
       </div>
       <div id="anim-settings-popover" class="pro-popover anim-settings-popover hidden">
-        <div class="popover-header"><span class="popover-title">Animation Settings</span></div>
+        <div class="popover-header"><span class="popover-title">Animation</span></div>
         <div class="popover-content">
           <div class="form-row">
-            <label>السرعة (FPS): <span id="anim-fps-val">8</span></label>
+            <label>FPS: <span id="anim-fps-val">8</span></label>
             <input id="anim-fps-slider" type="range" min="1" max="30" value="8" />
           </div>
           <div class="form-row">
-            <label>شفافية الشبح (Onion Skin): <span id="anim-onion-val">35</span>%</label>
+            <label>Onion Skin: <span id="anim-onion-val">35</span>%</label>
             <input id="anim-onion-slider" type="range" min="0" max="80" value="35" />
           </div>
           <div class="form-row">
-            <label>نمط التشغيل</label>
             <select id="anim-mode-select">
-              <option value="loop">Loop — تكرار</option>
-              <option value="pingpong">Ping-Pong — ذهاب وعودة</option>
-              <option value="oneshot">One Shot — مرة واحدة</option>
+              <option value="loop">Loop</option>
+              <option value="pingpong">Ping-Pong</option>
+              <option value="oneshot">One Shot</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- POPOVER 1: BRUSH LIBRARY (Exact Image 2 Fingerprint!) -->
+      <!-- POPOVER 1: BRUSH LIBRARY -->
       <div id="popover-brush" class="pro-popover popover-brush hidden">
         <div class="brush-pop-header">
-          <span class="popover-title" id="brush-lib-title">Brush Library — مكتبة الفرش</span>
+          <span class="popover-title" id="brush-lib-title" data-i18n="brushLibrary">مكتبة الفرش</span>
           <div class="brush-pop-header-actions">
-            <button id="btn-brush-studio" class="icon-pill-btn" title="تعديل إعدادات الفرشاة — Brush Studio">⚙</button>
-            <button id="btn-new-brush" class="icon-pill-btn" title="إنشاء فرشاة مخصصة">+</button>
+            <button id="btn-brush-studio" class="icon-pill-btn">⚙</button>
+            <button id="btn-new-brush" class="icon-pill-btn">+</button>
           </div>
         </div>
         <div class="brush-search-wrap">
-          <input id="brush-search-input" type="text" placeholder="ابحث عن فرشاة (ثلث، ديواني، رقعة، فارسي، كوفي، 3D...)" />
+          <input id="brush-search-input" type="text" data-i18n-placeholder="searchBrushes" placeholder="ابحث عن فرشاة..." />
         </div>
         <div class="brush-columns">
           <div id="brush-categories-col" class="brush-categories-col"></div>
@@ -441,16 +411,16 @@
       <div id="brush-studio-modal" class="modal-backdrop hidden">
         <div class="brush-studio-dialog">
           <header class="studio-modal-header">
-            <button id="btn-bs-cancel" class="gal-btn">إلغاء</button>
-            <span id="bs-brush-name" class="popover-title">Brush Studio</span>
-            <button id="btn-bs-done" class="gal-btn primary">تم</button>
+            <button id="btn-bs-cancel" class="gal-btn" data-i18n="cancel">إلغاء</button>
+            <span id="bs-brush-name" class="popover-title" data-i18n="brushStudio">استوديو الفرشاة</span>
+            <button id="btn-bs-done" class="gal-btn primary" data-i18n="done">تم</button>
           </header>
           <div class="bs-body">
             <div class="bs-controls" id="bs-controls"></div>
             <div class="bs-scratch-wrap">
               <div class="bs-scratch-header">
-                <span>لوحة التجربة — Drawing Pad</span>
-                <button id="btn-bs-clear-pad" class="gal-btn">مسح</button>
+                <span data-i18n="drawingPad">لوحة التجربة</span>
+                <button id="btn-bs-clear-pad" class="gal-btn" data-i18n="clear">مسح</button>
               </div>
               <canvas id="bs-scratch-canvas" width="420" height="360"></canvas>
             </div>
@@ -461,8 +431,8 @@
       <!-- POPOVER 2: LAYERS -->
       <div id="popover-layers" class="pro-popover popover-layers hidden">
         <div class="popover-header">
-          <span class="popover-title">Layers — الطبقات</span>
-          <button id="btn-add-layer" class="icon-pill-btn" title="طبقة جديدة">+</button>
+          <span class="popover-title" data-i18n="layers">الطبقات</span>
+          <button id="btn-add-layer" class="icon-pill-btn">+</button>
         </div>
         <div id="layers-list" class="layers-list"></div>
         <div id="layer-options-drawer" class="layer-options-drawer hidden"></div>
@@ -471,27 +441,27 @@
       <!-- POPOVER 3: COLOR STUDIO -->
       <div id="popover-color" class="pro-popover popover-color hidden">
         <div class="popover-header">
-          <span class="popover-title">Color — الألوان</span>
+          <span class="popover-title" data-i18n="color">الألوان</span>
           <div class="color-compare-pill">
-            <span id="color-prev-swatch" class="compare-half" title="اللون السابق"></span>
-            <span id="color-curr-swatch" class="compare-half" title="اللون الحالي"></span>
+            <span id="color-prev-swatch" class="compare-half"></span>
+            <span id="color-curr-swatch" class="compare-half"></span>
           </div>
         </div>
         <div id="color-tab-content" class="color-tab-content"></div>
         <div class="color-history-bar" id="color-history-bar"></div>
         <nav class="color-bottom-tabs" id="color-bottom-tabs">
-          <button class="color-tab-btn active" data-ctab="disc">Disc</button>
-          <button class="color-tab-btn" data-ctab="classic">Classic</button>
-          <button class="color-tab-btn" data-ctab="harmony">Harmony</button>
-          <button class="color-tab-btn" data-ctab="value">Value</button>
-          <button class="color-tab-btn" data-ctab="palettes">Palettes</button>
+          <button class="color-tab-btn active" data-ctab="disc" data-i18n="disc">قرص</button>
+          <button class="color-tab-btn" data-ctab="classic" data-i18n="classic">كلاسيكي</button>
+          <button class="color-tab-btn" data-ctab="harmony" data-i18n="harmony">تناغم</button>
+          <button class="color-tab-btn" data-ctab="value" data-i18n="value">قيم</button>
+          <button class="color-tab-btn" data-ctab="palettes" data-i18n="palettes">لوحات</button>
         </nav>
       </div>
 
       <!-- POPOVER 4: ACTIONS -->
       <div id="popover-actions" class="pro-popover popover-actions hidden">
         <div class="popover-header">
-          <span class="popover-title">Actions — الإجراءات</span>
+          <span class="popover-title" data-i18n="actions">الإجراءات</span>
         </div>
         <nav class="actions-tabs" id="actions-tabs"></nav>
         <div id="actions-tab-content" class="actions-tab-content"></div>
@@ -500,7 +470,7 @@
       <!-- POPOVER 5: ADJUSTMENTS -->
       <div id="popover-adjustments" class="pro-popover popover-adjustments hidden">
         <div class="popover-header">
-          <span class="popover-title">Adjustments — التعديلات</span>
+          <span class="popover-title" data-i18n="adjustments">التعديلات</span>
         </div>
         <div id="adjustments-list" class="adjustments-list"></div>
       </div>
@@ -509,17 +479,17 @@
       <div id="adjustment-live-bar" class="context-bottom-bar adjustment-live-bar hidden">
         <span id="adj-live-title" class="adj-live-title"></span>
         <div id="adj-live-controls" class="adj-live-controls"></div>
-        <button id="btn-adj-cancel" class="ctx-btn">إلغاء</button>
-        <button id="btn-adj-apply" class="ctx-btn primary">تطبيق</button>
+        <button id="btn-adj-cancel" class="ctx-btn" data-i18n="cancel">إلغاء</button>
+        <button id="btn-adj-apply" class="ctx-btn primary" data-i18n="apply">تطبيق</button>
       </div>
 
       <!-- DRAWING GUIDE EDITOR MODAL -->
       <div id="guide-editor-modal" class="modal-backdrop hidden">
         <div class="pro-modal-dialog">
           <header class="studio-modal-header">
-            <button id="btn-guide-cancel" class="gal-btn">إلغاء</button>
-            <span class="popover-title">تعديل دليل الرسم والخط — Edit Drawing Guide</span>
-            <button id="btn-guide-done" class="gal-btn primary">تم</button>
+            <button id="btn-guide-cancel" class="gal-btn" data-i18n="cancel">إلغاء</button>
+            <span class="popover-title" data-i18n="editGuide">تعديل الدليل</span>
+            <button id="btn-guide-done" class="gal-btn primary" data-i18n="done">تم</button>
           </header>
           <div id="guide-editor-body" class="guide-editor-body"></div>
         </div>
@@ -529,14 +499,14 @@
       <div id="timelapse-modal" class="modal-backdrop hidden">
         <div class="pro-modal-dialog timelapse-dialog">
           <header class="studio-modal-header">
-            <button id="btn-tl-close" class="gal-btn">إغلاق</button>
-            <span class="popover-title">Time-lapse Replay — إعادة العرض السريع</span>
-            <button id="btn-tl-export" class="gal-btn primary">تصدير فيديو WebM</button>
+            <button id="btn-tl-close" class="gal-btn" data-i18n="close">إغلاق</button>
+            <span class="popover-title">Time-lapse</span>
+            <button id="btn-tl-export" class="gal-btn primary">WebM</button>
           </header>
           <div class="tl-body">
             <canvas id="tl-canvas" width="640" height="480"></canvas>
             <div class="tl-controls">
-              <button id="btn-tl-play" class="pro-primary-btn">تشغيل / إيقاف</button>
+              <button id="btn-tl-play" class="pro-primary-btn">Play / Pause</button>
               <input id="tl-scrubber" type="range" min="0" max="0" value="0" />
               <span id="tl-frame-info">0 / 0</span>
             </div>
@@ -548,28 +518,83 @@
       <div id="crop-modal" class="modal-backdrop hidden">
         <div class="pro-modal-dialog small-dialog">
           <header class="studio-modal-header">
-            <button id="btn-crop-cancel" class="gal-btn">إلغاء</button>
-            <span class="popover-title">تغيير حجم اللوحة — Crop & Resize</span>
-            <button id="btn-crop-apply" class="gal-btn primary">تطبيق</button>
+            <button id="btn-crop-cancel" class="gal-btn" data-i18n="cancel">إلغاء</button>
+            <span class="popover-title" data-i18n="cropResize">تغيير حجم اللوحة</span>
+            <button id="btn-crop-apply" class="gal-btn primary" data-i18n="apply">تطبيق</button>
           </header>
           <div class="form-padded">
             <div class="form-row two-col">
-              <div><label>العرض (px)</label><input id="crop-w" type="number" min="256" max="4096" /></div>
-              <div><label>الارتفاع (px)</label><input id="crop-h" type="number" min="256" max="4096" /></div>
+              <div><label data-i18n="width">العرض (px)</label><input id="crop-w" type="number" min="256" max="4096" /></div>
+              <div><label data-i18n="height">الارتفاع (px)</label><input id="crop-h" type="number" min="256" max="4096" /></div>
             </div>
             <label class="toggle-row">
-              <span>تغيير الحجم مع المحتوى (Resample)</span>
+              <span>Resample</span>
               <input id="crop-resample" type="checkbox" checked />
             </label>
           </div>
         </div>
       </div>
 
-      <!-- Hidden local file inputs -->
-      <input id="file-import-image" type="file" accept="image/*" class="hidden" />
-      <input id="file-import-project" type="file" accept=".json,.procreate-studio,image/*" class="hidden" />
-      <input id="file-import-ref" type="file" accept="image/*" class="hidden" />
     </section>
+
+    <!-- SMART IMAGE PROCESSOR MODAL (Global: accessible from BOTH Gallery and Studio) -->
+    <div id="image-processor-modal" class="modal-backdrop hidden">
+      <div class="pro-modal-dialog img-proc-dialog">
+        <header class="studio-modal-header">
+          <button id="btn-ip-cancel" class="gal-btn" data-i18n="cancel">إلغاء</button>
+          <span class="popover-title" data-i18n="imgProcTitle">معالج الصور الذكي</span>
+          <span id="ip-status" class="ip-status-badge"></span>
+        </header>
+        <div class="ip-body">
+          <div class="ip-preview-wrap">
+            <canvas id="img-proc-canvas" width="460" height="460"></canvas>
+            <div class="ip-pick-bar">
+              <span class="ip-picked-dot" id="ip-picked-color"></span>
+              <span class="ip-pick-label" data-i18n="imgProcPickHint">انقر على الصورة لتحديد لون خط معين لحذفه (اختياري)</span>
+              <button id="ip-reset-color" class="gal-btn" data-i18n="imgProcResetColor">تلقائي</button>
+            </div>
+          </div>
+          <div class="ip-controls">
+            <label class="toggle-row">
+              <span data-i18n="imgProcRemoveText">حذف الخط المكتوب بذكاء</span>
+              <input id="ip-remove-text" type="checkbox" class="pro-switch" />
+            </label>
+            <div class="form-row">
+              <label data-i18n="imgProcTextSens">حساسية إزالة الخط</label>
+              <input id="ip-text-sens" type="range" min="15" max="95" value="58" />
+            </div>
+
+            <label class="toggle-row">
+              <span data-i18n="imgProcRemoveBg">حذف خطوط ونقوش الخلفية</span>
+              <input id="ip-remove-bg" type="checkbox" class="pro-switch" />
+            </label>
+            <div class="form-row">
+              <label data-i18n="imgProcBgSens">حساسية تنظيف الخلفية</label>
+              <input id="ip-bg-sens" type="range" min="15" max="95" value="56" />
+            </div>
+            <div class="form-row">
+              <label data-i18n="imgProcBgFade">تخفيف نقوش الخلفية</label>
+              <input id="ip-bg-fade" type="range" min="0" max="100" value="0" />
+            </div>
+
+            <label class="toggle-row">
+              <span data-i18n="imgProcWriteLayer">إتاحة الكتابة على طبقة جاهزة فوق الصورة</span>
+              <input id="ip-write-layer" type="checkbox" class="pro-switch" checked />
+            </label>
+
+            <div class="ip-actions-row">
+              <button id="btn-ip-insert" class="pro-secondary-btn" data-i18n="imgProcInsert">إدراج في اللوحة</button>
+              <button id="btn-ip-new-canvas" class="pro-primary-btn" data-i18n="imgProcNewCanvas">فتح كلوحة جديدة</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Global Hidden Local File Inputs -->
+    <input id="file-import-image" type="file" accept="image/*" class="hidden" />
+    <input id="file-import-project" type="file" accept=".json,.procreate-studio,image/*" class="hidden" />
+    <input id="file-import-ref" type="file" accept="image/*" class="hidden" />
   </div>
 
   <script type="module" src="./src/main.js"></script>

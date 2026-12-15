@@ -1,8 +1,4 @@
-/**
- * Naqsha Offline-First PWA Service Worker
- * Caches all local assets for instant offline tablet use (Zero external APIs).
- */
-const CACHE_NAME = 'naqsha-studio-v2';
+const CACHE_NAME = 'naqsha-studio-v4';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -10,13 +6,13 @@ const CORE_ASSETS = [
   './styles/theme.css',
   './styles/studio.css',
   './assets/logo-naqsha.png',
-  './assets/verse-iqra.jpg',
   './assets/icons/naqsha-192.png',
   './assets/icons/naqsha-512.png',
   './assets/icons/favicon-64.png',
   './src/main.js',
   './src/state/store.js',
   './src/state/storage.js',
+  './src/state/i18n.js',
   './src/brushes/brushCatalog.js',
   './src/brushes/brushRenderer.js',
   './src/brushes/tashkeelVectors.js',
@@ -25,15 +21,15 @@ const CORE_ASSETS = [
   './src/engine/drawingGuides.js',
   './src/engine/adjustments.js',
   './src/engine/exporter.js',
-  './src/audio/qanunPlayer.js',
+  './src/engine/imageProcessor.js',
   './src/ui/icons.js',
-  './src/ui/splashScreen.js',
   './src/ui/galleryView.js',
   './src/ui/brushLibraryUI.js',
   './src/ui/layersUI.js',
   './src/ui/colorStudioUI.js',
   './src/ui/calligraphyBarUI.js',
   './src/ui/actionsUI.js',
+  './src/ui/imageProcessorUI.js',
 ];
 
 self.addEventListener('install', (event) => {
@@ -53,6 +49,14 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((res) => {
+        if (res && res.ok) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
+        }
+        return res;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
